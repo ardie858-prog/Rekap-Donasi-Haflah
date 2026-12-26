@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rekap Otomatis Haflah PP AL-AS'ADY</title>
+    <!-- Favicon SVG untuk GitHub Pages / Browser Tab -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%230369a1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23g)' stroke='%23bae6fd' stroke-width='3'/%3E%3Cpolygon points='50,14 60,26 76,26 76,42 88,50 76,58 76,74 60,74 50,86 40,74 24,74 24,58 12,50 24,42 24,26 40,26' fill='none' stroke='%23ffffff' stroke-width='2.5' opacity='0.8'/%3E%3Ctext x='50' y='57' font-family='serif' font-weight='bold' font-size='28' fill='%23ffffff' text-anchor='middle'%3EAA%3C/text%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js untuk Sound Effects (Air Jatuh, Gelembung, Sukses) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        html, body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top left, #0284c7, #0369a1, #0c4a6e, #082f49);
+            min-height: 100vh;
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            overscroll-behavior-x: none;
+            touch-action: pan-y;
+            color: #f0f9ff;
+        }
+
+        /* Canvas Partikel di Belakang (GPU Accelerated) */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        /* Efek Liquid Glass Ringan (Dioptimalkan agar tidak berat di GPU HP) */
+        .glass-3d, .liquid-glass {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(186, 230, 253, 0.08) 50%, rgba(255, 255, 255, 0.13) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.45);
+            border-left: 1px solid rgba(255, 255, 255, 0.35);
+            border-right: 1px solid rgba(56, 189, 248, 0.25);
+            border-bottom: 1px solid rgba(14, 165, 233, 0.25);
+            box-shadow: 0 12px 28px -10px rgba(2, 18, 36, 0.55);
+            transition: transform 0.2s ease;
+        }
+
+        .glass-3d-card:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Aura & Semburan Partikel di Sekitar Logo (Ukuran Terkunci Proporsional) */
+        .logo-aura-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            overflow: visible !important;
+        }
+        @media (min-width: 640px) {
+            .logo-aura-wrapper {
+                width: 82px;
+                height: 82px;
+            }
+        }
+        .logo-aura-glow {
+            position: absolute;
+            inset: -10px;
+            border-radius: 1.4rem;
+            background: radial-gradient(circle, var(--logo-accent-glow, rgba(56, 189, 248, 0.75)) 0%, transparent 72%);
+            filter: blur(8px);
+            z-index: 0;
+            animation: pulseLogoAura 2.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .logo-aura-ring {
+            position: absolute;
+            inset: -3px;
+            border-radius: 1.15rem;
+            border: 1.5px solid var(--logo-ring-color, rgba(186, 230, 253, 0.8));
+            box-shadow: 0 0 14px var(--logo-accent-glow, rgba(56, 189, 248, 0.7));
+            z-index: 1;
+            pointer-events: none;
+            animation: ringExpand 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+        @keyframes ringExpand {
+            0% { transform: scale(0.98); opacity: 0.95; }
+            100% { transform: scale(1.36); opacity: 0; }
+        }
+        @keyframes pulseLogoAura {
+            0%, 100% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.16); opacity: 1; }
+        }
+        .logo-burst-particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 25;
+            animation: burstOut 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes burstOut {
+            0% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0.1);
+                opacity: 0;
+            }
+        }
+
+        /* Bottom Sheet Modal (Mobile UI Pattern) */
+        .bottom-sheet-backdrop {
+            background: rgba(2, 18, 36, 0.65);
+            backdrop-filter: blur(4px);
+            transition: opacity 0.25s ease;
+        }
+        .bottom-sheet-panel {
+            background: linear-gradient(160deg, rgba(12, 74, 110, 0.95) 0%, rgba(8, 47, 73, 0.98) 100%);
+            backdrop-filter: blur(14px);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.5);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Tombol 3D Air / Kaca */
+        .btn-water-3d {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            border-top: 1px solid #bae6fd;
+            border-bottom: 3px solid #0369a1;
+            box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.6), inset 0 2px 4px rgba(255,255,255,0.4);
+            transition: all 0.15s ease;
+        }
+
+        .btn-water-3d:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -4px rgba(56, 189, 248, 0.7), inset 0 2px 4px rgba(255,255,255,0.5);
+        }
+
+        .btn-water-3d:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+            box-shadow: 0 4px 10px -2px rgba(2, 132, 199, 0.5);
+        }
+
+        /* Efek Riak Air (Ripple) saat diklik */
+        .water-ripple {
+            position: fixed;
+            border-radius: 50%;
+            border: 2px solid rgba(186, 230, 253, 0.8);
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.3) 0%, rgba(255,255,255,0) 70%);
+            transform: translate(-50%, -50%) scale(0);
+            animation: rippleAnim 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        @keyframes rippleAnim {
+            0% {
+                width: 0px;
+                height: 0px;
+                opacity: 0.9;
+                transform: translate(-50%, -50%) scale(0.2);
+            }
+            100% {
+                width: 140px;
+                height: 140px;
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(8, 47, 73, 0.4);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.4);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.7);
+        }
+
+        /* Badge Status */
+        .badge-lunas {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(5, 150, 105, 0.4));
+            border: 1px solid rgba(52, 211, 153, 0.5);
+            color: #a7f3d0;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+        }
+        .badge-belum {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(225, 29, 72, 0.35));
+            border: 1px solid rgba(251, 113, 133, 0.45);
+            color: #fecdd3;
+        }
+
+        /* ==========================================
+           STYLING KHUSUS SAAT DICETAK (PRINT / PDF)
+           ========================================== */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #particle-canvas, .no-print, #toast-container, #mobile-bottom-bar, #speed-dial-container, #quick-bottom-sheet {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .glass-3d {
+                background: #ffffff !important;
+                backdrop-filter: none !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                color: #000000 !important;
+                font-size: 11pt !important;
+            }
+            th, td {
+                border: 1px solid #333333 !important;
+                padding: 8px 10px !important;
+                color: #000000 !important;
+                background: #ffffff !important;
+            }
+            th {
+                background-color: #f1f5f9 !important;
+                font-weight: bold !important;
+            }
+            .badge-lunas, .badge-belum {
+                background: none !important;
+                border: none !important;
+                box-shadow: none !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                font-weight: bold !important;
+            }
+            .print-section-break {
+                page-break-inside: avoid;
+                margin-top: 20px !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-400 selection:text-sky-950">
+
+    <!-- Background Particles -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Notifikasi Toast Melayang (Dinaikkan agar tidak tertimpa Bottom Tab Bar di HP) -->
+    <div id="toast-container" class="fixed bottom-24 sm:bottom-6 right-4 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Container Utama -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        
+        <!-- KOP SURAT KHUSUS CETAK (Hanya muncul saat di-Print / PDF) -->
+        <div class="print-only hidden mb-6 pb-4 border-b-4 border-double border-black text-black">
+            <div class="flex items-center justify-between gap-4">
+                <div id="print-logo-container" class="w-20 h-20 flex items-center justify-center shrink-0">
+                    <!-- Logo otomatis disalin dari header -->
+                </div>
+                <div class="text-center flex-grow">
+                    <p class="text-xs font-bold tracking-widest uppercase">Panitia Pelaksana Haflah Akhirussanah</p>
+                    <h1 class="text-2xl font-extrabold uppercase tracking-wide mt-0.5">PONDOK PESANTREN AL-AS'ADY</h1>
+                    <p class="text-xs mt-1">Laporan Rekapitulasi Iyuran Pelaksanaan Haflah</p>
+                </div>
+                <div class="w-20 shrink-0 text-right text-xs">
+                    <p id="print-date"></p>
+                </div>
+            </div>
+            <div id="print-summary" class="mt-4 pt-2 border-t border-gray-400 flex justify-between text-xs font-semibold">
+                <!-- Ringkasan otomatis terisi saat cetak -->
+            </div>
+        </div>
+
+        <!-- Header Section -->
+        <header class="glass-3d no-print rounded-3xl p-4 sm:p-6 mb-5 flex flex-col lg:flex-row items-center justify-between gap-4 overflow-visible">
+            <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left overflow-visible">
+                <!-- Logo Pondok Pesantren Terkunci Proporsional dengan Aura & Semburan Partikel -->
+                <div id="logo-aura-wrapper" class="logo-aura-wrapper group cursor-pointer my-1" onclick="document.getElementById('logo-upload').click()" title="Klik logo untuk mengganti gambar PP AL-AS'ADY">
+                    <div id="logo-aura-glow" class="logo-aura-glow"></div>
+                    <div id="logo-aura-ring" class="logo-aura-ring"></div>
+                    <div id="header-logo-box" class="relative z-10 w-full h-full rounded-2xl bg-gradient-to-br from-sky-300 via-sky-500 to-blue-700 flex items-center justify-center shadow-lg border-2 border-white/80 overflow-hidden transition duration-200 group-hover:scale-105">
+                        <!-- Default Emblem Logo PP AL-AS'ADY (Vector SVG) -->
+                        <svg id="default-pp-svg" viewBox="0 0 120 120" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow">
+                            <defs>
+                                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a"/>
+                                    <stop offset="50%" stop-color="#facc15"/>
+                                    <stop offset="100%" stop-color="#ca8a04"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Bintang Segi Delapan Islami (Rub el Hizb) -->
+                            <rect x="25" y="25" width="70" height="70" rx="6" fill="none" stroke="url(#goldGrad)" stroke-width="3.5"/>
+                            <rect x="25" y="25" width="70" height="70" rx="6" fill="none" stroke="url(#goldGrad)" stroke-width="3.5" transform="rotate(45 60 60)"/>
+                            <!-- Lingkaran Dalam -->
+                            <circle cx="60" cy="60" r="32" fill="#0c4a6e" stroke="#bae6fd" stroke-width="2"/>
+                            <!-- Kubah & Kitab -->
+                            <path d="M44 54 C44 42, 76 42, 76 54 Z" fill="url(#goldGrad)"/>
+                            <rect x="58" y="36" width="4" height="7" fill="url(#goldGrad)"/>
+                            <path d="M40 62 Q60 68 80 62 L77 75 Q60 80 43 75 Z" fill="#ffffff"/>
+                            <line x1="60" y1="64" x2="60" y2="77" stroke="#0284c7" stroke-width="2"/>
+                        </svg>
+                        <img id="custom-pp-img" src="" alt="Logo PP AL-AS'ADY" class="w-full h-full max-w-full max-h-full object-contain p-1.5 hidden">
+                    </div>
+                    <input type="file" id="logo-upload" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                </div>
+
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-sky-400/20 border border-sky-300/30 text-[11px] font-semibold text-sky-200 mb-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span>SMART TEXT REKAPITULASI</span>
+                    </div>
+                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-sm">
+                        Iyuran & Donasi Haflah
+                    </h1>
+                    <p class="text-xs sm:text-sm text-sky-200 font-medium">
+                        Pondok Pesantren <span class="font-bold text-white">AL-AS'ADY</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kontrol Utama: Cetak, Salin WA, Undo/Redo, Backup/Import, Logo, Suara -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button onclick="printRekap()" class="btn-water-3d px-4 py-2.5 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-bold text-white cursor-pointer" title="Cetak Seluruh Laporan atau Simpan PDF">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Cetak / PDF</span>
+                </button>
+                <button onclick="copyFormattedWA()" class="glass-3d px-4 py-2.5 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-bold text-sky-100 hover:bg-white/20 transition cursor-pointer" title="Salin Seluruh Rekap ke WhatsApp">
+                    <i data-lucide="copy" class="w-4 h-4 text-sky-300"></i>
+                    <span>Salin WA</span>
+                </button>
+                <!-- Undo & Redo -->
+                <div class="glass-3d rounded-2xl p-1 flex items-center gap-1">
+                    <button id="btn-undo" onclick="undoAction()" disabled class="p-2 rounded-xl text-sky-100 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer" title="Undo (Batalkan perubahan)">
+                        <i data-lucide="undo-2" class="w-4 h-4"></i>
+                    </button>
+                    <button id="btn-redo" onclick="redoAction()" disabled class="p-2 rounded-xl text-sky-100 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer" title="Redo (Ulangi perubahan)">
+                        <i data-lucide="redo-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <!-- Backup & Import -->
+                <button onclick="exportBackupJSON()" class="glass-3d px-3 py-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold text-sky-100 hover:bg-white/20 transition cursor-pointer" title="Backup Data ke File (.json)">
+                    <i data-lucide="download" class="w-4 h-4 text-amber-300"></i>
+                    <span>Backup</span>
+                </button>
+                <button onclick="document.getElementById('import-backup-input').click()" class="glass-3d px-3 py-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold text-sky-100 hover:bg-white/20 transition cursor-pointer" title="Import / Pulihkan Data dari File Backup (.json)">
+                    <i data-lucide="upload" class="w-4 h-4 text-emerald-300"></i>
+                    <span>Import</span>
+                </button>
+                <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
+
+                <button onclick="exportCSV()" class="glass-3d p-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold text-sky-100 hover:bg-white/20 transition cursor-pointer" title="Unduh File Excel / CSV">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-300"></i>
+                </button>
+                <button id="reset-logo-btn" onclick="resetDefaultLogo(event)" class="hidden glass-3d p-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/20 transition cursor-pointer" title="Reset Logo ke Bawaan">
+                    <i data-lucide="image-off" class="w-4 h-4 text-rose-300"></i>
+                </button>
+                <button id="toggle-sound-btn" onclick="toggleSound()" class="glass-3d p-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold text-sky-100 hover:bg-white/20 transition cursor-pointer" title="Aktifkan/Matikan Efek Suara Air">
+                    <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4 text-sky-300"></i>
+                </button>
+                <button onclick="loadSampleData()" class="glass-3d p-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold text-sky-100 hover:bg-white/20 transition cursor-pointer" title="Muat Ulang Contoh Data">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4 text-sky-300"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Statistik Ringkas (4 Kartu 3D Minimalis & Rapi) -->
+        <section class="no-print grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 mb-5">
+            <!-- Total Santri -->
+            <div class="glass-3d glass-3d-card rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-medium text-sky-200 truncate">Iyuran Santri</p>
+                    <h3 id="stat-santri-summary" class="text-sm sm:text-base font-extrabold text-white leading-tight mt-0.5 truncate">0 / 0</h3>
+                    <p id="stat-santri-nominal" class="text-[11px] text-sky-300 font-semibold truncate">Rp 0</p>
+                </div>
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-sky-400/20 border border-sky-300/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-300"></i>
+                </div>
+            </div>
+
+            <!-- Belum Bayar -->
+            <div class="glass-3d glass-3d-card rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-medium text-rose-200 truncate">Belum Bayar</p>
+                    <h3 id="stat-unpaid" class="text-base sm:text-lg font-extrabold text-rose-300 leading-tight mt-0.5">0</h3>
+                    <p class="text-[11px] text-rose-200/80 truncate">Santri</p>
+                </div>
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-rose-400/20 border border-rose-300/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="clock" class="w-4 h-4 text-rose-300"></i>
+                </div>
+            </div>
+
+            <!-- Sumbangan Alumni & Donatur -->
+            <div class="glass-3d glass-3d-card rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-medium text-emerald-200 truncate">Alumni & Donatur</p>
+                    <h3 id="stat-donatur-nominal" class="text-sm sm:text-base font-extrabold text-emerald-300 leading-tight mt-0.5 truncate">Rp 0</h3>
+                    <p id="stat-donatur-count" class="text-[11px] text-emerald-200/80 truncate">0 Donatur</p>
+                </div>
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="heart-handshake" class="w-4 h-4 text-emerald-300"></i>
+                </div>
+            </div>
+
+            <!-- Total Keseluruhan -->
+            <div class="glass-3d glass-3d-card rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-medium text-amber-200 truncate">Total Semua Dana</p>
+                    <h3 id="stat-grand-total" class="text-sm sm:text-base font-extrabold text-amber-300 leading-tight mt-0.5 truncate">Rp 0</h3>
+                    <p class="text-[11px] text-amber-200/80 truncate">Santri + Donatur</p>
+                </div>
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-400/20 border border-amber-300/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="wallet" class="w-4 h-4 text-amber-300"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigasi Menu Tab (Per Kelas vs Alumni & Donatur) -->
+        <nav class="no-print glass-3d rounded-2xl p-2 mb-8 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button id="tab-btn-santri" onclick="switchTab('santri')" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer btn-water-3d text-white">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>Iyuran Santri (Per Kelas)</span>
+                </button>
+                <button id="tab-btn-donatur" onclick="switchTab('donatur')" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer text-sky-200 hover:bg-white/10">
+                    <i data-lucide="hand-coins" class="w-4 h-4 text-emerald-300"></i>
+                    <span>Sumbangan Alumni & Donatur</span>
+                </button>
+            </div>
+            <div class="text-xs text-sky-200 px-3 hidden md:block">
+                <i data-lucide="info" class="w-3.5 h-3.5 inline mr-1 text-sky-300"></i>
+                Tombol <b>Cetak Semua</b> & <b>Salin Semua WA</b> menggabungkan seluruh kelas & donatur.
+            </div>
+        </nav>
+
+        <!-- ==========================================================
+             VIEW 1: MENU IYURAN SANTRI PER KELAS
+             ========================================================== -->
+        <div id="view-santri" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Kolom Kiri: Input Teks Pintar Santri (5 Kolom) -->
+            <div class="no-print lg:col-span-5 flex flex-col gap-6">
+                <div class="glass-3d rounded-3xl p-6 flex flex-col h-full">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-sky-400/20 border border-sky-300/30">
+                                <i data-lucide="sparkles" class="w-5 h-5 text-sky-300"></i>
+                            </div>
+                            <h2 class="text-lg font-bold text-white">Tempel Teks Per Kelas</h2>
+                        </div>
+                        <button onclick="clearInput()" class="text-xs text-sky-300 hover:text-white underline cursor-pointer">
+                            Bersihkan
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-sky-200/90 mb-3 leading-relaxed">
+                        Anda bisa menulis header kelas di atas daftar (contoh: <b>Kelas 1</b> atau <b>Kelas: 2 Wustho</b>) atau memilih kelas tujuan di bawah ini sebelum memproses teks.
+                    </p>
+
+                    <!-- Pilih Kelas Tujuan Default saat Paste -->
+                    <div class="mb-3 p-3 rounded-2xl bg-sky-950/40 border border-sky-400/20 flex items-center justify-between gap-2">
+                        <label for="target-kelas-input" class="text-xs font-medium text-sky-200 shrink-0">
+                            Default Kelas:
+                        </label>
+                        <input type="text" id="target-kelas-input" list="kelas-suggestions" value="Sanawiyah 1" placeholder="Misal: Sanawiyah 1, 2, 3..."
+                            class="w-44 px-3 py-1.5 rounded-xl bg-sky-900/60 border border-sky-400/30 text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-sky-300">
+                        <datalist id="kelas-suggestions">
+                            <option value="Sanawiyah 1">
+                            <option value="Sanawiyah 2">
+                            <option value="Sanawiyah 3">
+                            <option value="Kelas 1">
+                            <option value="Kelas 2">
+                            <option value="Kelas 3">
+                            <option value="Kelas 4">
+                            <option value="Kelas 5">
+                            <option value="Kelas 6">
+                            <option value="Aliyah 1">
+                            <option value="Aliyah 2">
+                            <option value="Aliyah 3">
+                        </datalist>
+                    </div>
+
+                    <textarea id="raw-input" rows="11" 
+                        class="w-full flex-grow rounded-2xl bg-sky-950/50 border border-sky-300/30 p-4 text-sm text-sky-50 placeholder-sky-400/50 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent transition resize-none font-mono leading-relaxed"
+                        placeholder="Tempel format teks santri di sini..."></textarea>
+
+                    <!-- Pengaturan Nominal Default -->
+                    <div class="mt-3 p-3 rounded-2xl bg-sky-950/40 border border-sky-400/20 flex items-center justify-between gap-3">
+                        <label for="default-amount" class="text-xs font-medium text-sky-200">
+                            Nominal jika tertulis "Sudah":
+                        </label>
+                        <div class="relative w-36">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-sky-300 font-bold">Rp</span>
+                            <input type="number" id="default-amount" value="50000" step="5000"
+                                class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-sky-900/60 border border-sky-400/30 text-right text-sm font-bold text-white focus:outline-none focus:ring-1 focus:ring-sky-300">
+                        </div>
+                    </div>
+
+                    <!-- Tombol Proses Utama -->
+                    <button onclick="processSmartText(true)" class="btn-water-3d w-full mt-4 py-3.5 px-6 rounded-2xl font-bold text-white text-base flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="wand-2" class="w-5 h-5"></i>
+                        <span>Proses & Rekap Per Kelas</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Hasil Rekap Per Kelas (7 Kolom) -->
+            <div class="lg:col-span-7 print:col-span-12 flex flex-col gap-6">
+                <div class="glass-3d rounded-3xl p-6 flex flex-col h-full">
+                    
+                    <!-- Toolbar Atas Tabel -->
+                    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-sky-400/20 border border-sky-300/30">
+                                <i data-lucide="table" class="w-5 h-5 text-sky-300"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-white">Rekap Santri Per Kelas</h2>
+                                <p class="text-xs text-sky-200">Klik status bayar untuk mengubah lunas/belum</p>
+                            </div>
+                        </div>
+
+                        <!-- Filter Kelas & Status -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="filter-kelas" onchange="renderTable()" class="rounded-xl bg-sky-950/60 border border-sky-300/30 px-3 py-2 text-xs font-semibold text-sky-100 focus:outline-none cursor-pointer">
+                                <option value="ALL">Semua Kelas</option>
+                            </select>
+
+                            <select id="filter-status" onchange="renderTable()" class="rounded-xl bg-sky-950/60 border border-sky-300/30 px-3 py-2 text-xs font-semibold text-sky-100 focus:outline-none cursor-pointer">
+                                <option value="ALL">Semua Status</option>
+                                <option value="PAID">Sudah Bayar</option>
+                                <option value="UNPAID">Belum Bayar</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Pill Ringkasan Per Kelas (Klik untuk filter cepat) -->
+                    <div id="kelas-pills-container" class="no-print flex flex-wrap gap-2 mb-4">
+                        <!-- Diisi JS -->
+                    </div>
+
+                    <!-- Pencarian Cepat & Petunjuk Swipe -->
+                    <div class="no-print flex flex-col sm:flex-row sm:items-center gap-2 mb-4">
+                        <div class="relative flex-grow">
+                            <i data-lucide="search" class="w-4 h-4 text-sky-300 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="search-input" oninput="renderTable()" placeholder="Cari nama santri, kelas, orang tua, atau alamat..."
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-sky-950/40 border border-sky-300/25 text-sm text-white placeholder-sky-300/50 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                        </div>
+                        <span class="text-[11px] text-sky-200/80 px-2 shrink-0 flex items-center gap-1">
+                            <i data-lucide="move-horizontal" class="w-3.5 h-3.5 text-sky-300"></i> Geser baris ke kanan: Lunas | ke kiri: Hapus
+                        </span>
+                    </div>
+
+                    <!-- Judul Bagian saat Print -->
+                    <div class="print-only hidden mb-2 font-bold text-sm uppercase tracking-wide text-black">
+                        A. Rekapitulasi Iyuran Santri Per Kelas
+                    </div>
+
+                    <!-- Tabel Responsif Santri -->
+                    <div class="overflow-x-auto rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-sky-300/20 bg-sky-900/40 text-xs uppercase tracking-wider text-sky-200">
+                                    <th class="py-3.5 px-3 font-bold w-10 text-center">No</th>
+                                    <th class="py-3.5 px-3 font-bold">Kelas</th>
+                                    <th class="py-3.5 px-3 font-bold">Nama Santri</th>
+                                    <th class="py-3.5 px-3 font-bold">Orang Tua</th>
+                                    <th class="py-3.5 px-3 font-bold">Alamat</th>
+                                    <th class="py-3.5 px-3 font-bold text-center">Bayar</th>
+                                    <th class="no-print py-3.5 px-2 font-bold text-center w-12">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rekap-tbody" class="divide-y divide-sky-300/10 text-sm">
+                                <!-- Diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Tambah Manual Baris Baru Santri -->
+                    <div class="no-print mt-4 pt-4 border-t border-sky-300/20 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input type="text" id="add-kelas" list="kelas-suggestions" placeholder="Kelas..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        <input type="text" id="add-nama" placeholder="Nama santri..." class="sm:col-span-3 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        <input type="text" id="add-ortu" placeholder="Ortu..." class="sm:col-span-3 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        <input type="text" id="add-alamat" placeholder="Alamat..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        <button onclick="addManualEntry()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-sky-500/30 hover:bg-sky-500/50 border border-sky-300/40 text-xs font-bold text-white flex items-center justify-center gap-1 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================
+             VIEW 2: MENU SUMBANGAN ALUMNI & DONATUR LUAR
+             (Tetap ikut tercetak saat window.print dipanggil!)
+             ========================================================== -->
+        <div id="view-donatur" class="hidden print:block print-section-break grid grid-cols-1 lg:grid-cols-12 gap-8 mt-2">
+            
+            <!-- Kolom Kiri: Input Sumbangan Alumni / Donatur (5 Kolom) -->
+            <div class="no-print lg:col-span-5 flex flex-col gap-6">
+                <div class="glass-3d rounded-3xl p-6 flex flex-col h-full">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-emerald-400/20 border border-emerald-300/30">
+                                <i data-lucide="hand-coins" class="w-5 h-5 text-emerald-300"></i>
+                            </div>
+                            <h2 class="text-lg font-bold text-white">Input Sumbangan / Donasi</h2>
+                        </div>
+                        <button onclick="clearDonaturInput()" class="text-xs text-sky-300 hover:text-white underline cursor-pointer">
+                            Bersihkan
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-sky-200/90 mb-3 leading-relaxed">
+                        Tempel teks donasi dari WA (contoh: <b>Nama: H. Fauzi</b>, <b>Kategori: Alumni</b> / <b>Donatur Luar</b>, <b>Alamat: Bangkalan</b>, <b>Nominal: 500.000</b>) atau tambah satu per satu.
+                    </p>
+
+                    <textarea id="donatur-raw-input" rows="8" 
+                        class="w-full rounded-2xl bg-sky-950/50 border border-sky-300/30 p-4 text-sm text-sky-50 placeholder-sky-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition resize-none font-mono leading-relaxed"
+                        placeholder="1. Nama: Ust. H. Ahmad&#10;Kategori: Alumni&#10;Alamat: Surabaya&#10;Nominal: 500000"></textarea>
+
+                    <button onclick="processDonaturSmartText(true)" class="btn-water-3d w-full mt-4 py-3.5 px-6 rounded-2xl font-bold text-white text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="wand-2" class="w-4 h-4"></i>
+                        <span>Proses Teks Donatur</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Tabel Daftar Alumni & Donatur (7 Kolom) -->
+            <div class="lg:col-span-7 print:col-span-12 flex flex-col gap-6">
+                <div class="glass-3d rounded-3xl p-6 flex flex-col h-full">
+                    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-emerald-400/20 border border-emerald-300/30">
+                                <i data-lucide="heart-handshake" class="w-5 h-5 text-emerald-300"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-white">Daftar Sumbangan Alumni & Donatur</h2>
+                                <p class="text-xs text-sky-200">Otomatis digabungkan saat Cetak & Salin WA</p>
+                            </div>
+                        </div>
+
+                        <select id="filter-donatur-kat" onchange="renderDonaturTable()" class="rounded-xl bg-sky-950/60 border border-sky-300/30 px-3 py-2 text-xs font-semibold text-sky-100 focus:outline-none cursor-pointer">
+                            <option value="ALL">Semua Kategori</option>
+                            <option value="Alumni">Alumni</option>
+                            <option value="Donatur Luar">Donatur Luar</option>
+                        </select>
+                    </div>
+
+                    <!-- Judul Bagian saat Print -->
+                    <div class="print-only hidden mb-2 mt-4 font-bold text-sm uppercase tracking-wide text-black">
+                        B. Daftar Sumbangan Alumni & Donatur Luar
+                    </div>
+
+                    <div class="overflow-x-auto rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-sky-300/20 bg-sky-900/40 text-xs uppercase tracking-wider text-sky-200">
+                                    <th class="py-3.5 px-3 font-bold w-10 text-center">No</th>
+                                    <th class="py-3.5 px-3 font-bold">Nama Donatur</th>
+                                    <th class="py-3.5 px-3 font-bold">Kategori</th>
+                                    <th class="py-3.5 px-3 font-bold">Alamat / Angkatan</th>
+                                    <th class="py-3.5 px-3 font-bold text-right">Nominal</th>
+                                    <th class="no-print py-3.5 px-2 font-bold text-center w-12">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donatur-tbody" class="divide-y divide-sky-300/10 text-sm">
+                                <!-- Diisi JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Form Tambah Cepat Donatur -->
+                    <div class="no-print mt-4 pt-4 border-t border-sky-300/20 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input type="text" id="add-donatur-nama" placeholder="Nama donatur..." class="sm:col-span-3 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        <select id="add-donatur-kategori" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-sky-950/70 border border-sky-300/25 text-xs text-white focus:outline-none">
+                            <option value="Alumni">Alumni</option>
+                            <option value="Donatur Luar">Donatur Luar</option>
+                        </select>
+                        <input type="text" id="add-donatur-alamat" placeholder="Alamat / Ket..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        <input type="number" id="add-donatur-nominal" placeholder="Nominal (Rp)" step="10000" class="sm:col-span-2 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        <button onclick="addManualDonatur()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/50 border border-emerald-300/40 text-xs font-bold text-white flex items-center justify-center gap-1 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Area Tanda Tangan Khusus Cetak -->
+        <div class="print-only hidden mt-10 text-black text-xs">
+            <div class="flex justify-between px-8">
+                <div class="text-center">
+                    <p>Mengetahui,</p>
+                    <p class="font-bold">Ketua Panitia Haflah</p>
+                    <div class="h-16"></div>
+                    <p class="font-bold underline">( ........................................ )</p>
+                </div>
+                <div class="text-center">
+                    <p>Bendahara Panitia,</p>
+                    <p class="font-bold">PP AL-AS'ADY</p>
+                    <div class="h-16"></div>
+                    <p class="font-bold underline">( ........................................ )</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Spacer bawah agar konten tidak tertutup Floating Bottom Bar di HP -->
+        <div class="no-print h-20 sm:h-10"></div>
+    </div>
+
+    <!-- ==========================================================
+         MOBILE UI PATTERN 1: SPEED DIAL (FLOATING ACTION BUTTON)
+         ========================================================== -->
+    <div id="speed-dial-container" class="no-print fixed bottom-24 sm:bottom-6 right-4 sm:right-5 z-40 flex flex-col items-end gap-2.5">
+        <div id="speed-dial-menu" class="hidden flex-col items-end gap-2 mb-1 transition-all">
+            <button onclick="openBottomSheet(); toggleSpeedDial(false)" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl hover:scale-105 transition cursor-pointer">
+                <span>+ Tambah Data Cepat</span>
+                <span class="w-7 h-7 rounded-full bg-sky-400/30 flex items-center justify-center"><i data-lucide="user-plus" class="w-3.5 h-3.5 text-sky-200"></i></span>
+            </button>
+            <button onclick="copyFormattedWA(); toggleSpeedDial(false)" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl hover:scale-105 transition cursor-pointer">
+                <span>Salin Rekap WA</span>
+                <span class="w-7 h-7 rounded-full bg-emerald-400/30 flex items-center justify-center"><i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-200"></i></span>
+            </button>
+            <button onclick="printRekap(); toggleSpeedDial(false)" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl hover:scale-105 transition cursor-pointer">
+                <span>Cetak / PDF</span>
+                <span class="w-7 h-7 rounded-full bg-amber-400/30 flex items-center justify-center"><i data-lucide="printer" class="w-3.5 h-3.5 text-amber-200"></i></span>
+            </button>
+        </div>
+        <button id="speed-dial-btn" onclick="toggleSpeedDial()" class="btn-water-3d w-13 h-13 p-3.5 rounded-full text-white shadow-2xl flex items-center justify-center cursor-pointer" title="Menu Aksi Cepat (Speed Dial)">
+            <i id="speed-dial-icon" data-lucide="plus" class="w-6 h-6 transition-transform duration-200"></i>
+        </button>
+    </div>
+
+    <!-- ==========================================================
+         MOBILE UI PATTERN 2: FLOATING LIQUID GLASS TAB BAR (MOBILE)
+         ========================================================== -->
+    <div id="mobile-bottom-bar" class="no-print sm:hidden fixed bottom-3 left-3 right-3 z-40 liquid-glass rounded-2xl p-1.5 flex items-center justify-around shadow-2xl">
+        <button onclick="switchTab('santri'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-santri" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-bold text-white bg-sky-400/30 border border-sky-300/40">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Per Kelas</span>
+        </button>
+        <button onclick="switchTab('donatur'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-donatur" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-semibold text-sky-200">
+            <i data-lucide="hand-coins" class="w-4 h-4"></i>
+            <span>Alumni/Donatur</span>
+        </button>
+        <button onclick="openBottomSheet()" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-semibold text-sky-200">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-300"></i>
+            <span>Input Cepat</span>
+        </button>
+    </div>
+
+    <!-- ==========================================================
+         MOBILE UI PATTERN 3: BOTTOM SHEET (INPUT CEPAT TANPA SCROLL)
+         ========================================================== -->
+    <div id="quick-bottom-sheet" class="no-print fixed inset-0 z-50 hidden">
+        <div onclick="closeBottomSheet()" class="bottom-sheet-backdrop absolute inset-0"></div>
+        <div class="bottom-sheet-panel absolute bottom-0 left-0 right-0 max-w-xl mx-auto rounded-t-3xl p-6 text-white">
+            <div class="w-12 h-1.5 bg-white/30 rounded-full mx-auto mb-4"></div>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i> Tambah Data Cepat (Bottom Sheet)
+                </h3>
+                <button onclick="closeBottomSheet()" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-sky-200 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Pilihan Jenis Input di Bottom Sheet -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-sky-950/60 border border-sky-300/20 mb-4">
+                <button id="bs-type-santri" onclick="setBottomSheetType('santri')" class="py-2 rounded-lg text-xs font-bold bg-sky-500/40 text-white border border-sky-300/40 cursor-pointer">Santri (Per Kelas)</button>
+                <button id="bs-type-donatur" onclick="setBottomSheetType('donatur')" class="py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer">Alumni / Donatur</button>
+            </div>
+
+            <!-- Form Santri -->
+            <div id="bs-form-santri" class="space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="bs-kelas" list="kelas-suggestions" placeholder="Kelas (Misal: Sanawiyah 1)" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <input type="text" id="bs-nama" placeholder="Nama Santri *" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="bs-ortu" placeholder="Nama Orang Tua" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <input type="text" id="bs-alamat" placeholder="Alamat" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                </div>
+                <button onclick="submitBottomSheetSantri()" class="btn-water-3d w-full py-3 rounded-xl font-bold text-sm text-white cursor-pointer">Simpan Data Santri</button>
+            </div>
+
+            <!-- Form Donatur -->
+            <div id="bs-form-donatur" class="space-y-3 hidden">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="bs-don-nama" placeholder="Nama Alumni / Donatur *" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <select id="bs-don-kat" class="px-3.5 py-2.5 rounded-xl bg-sky-950/80 border border-sky-300/30 text-xs text-white focus:outline-none">
+                        <option value="Alumni">Alumni</option>
+                        <option value="Donatur Luar">Donatur Luar</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="bs-don-alamat" placeholder="Alamat / Angkatan" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <input type="number" id="bs-don-nominal" placeholder="Nominal (Rp)" step="10000" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                </div>
+                <button onclick="submitBottomSheetDonatur()" class="btn-water-3d w-full py-3 rounded-xl font-bold text-sm text-white cursor-pointer">Simpan Sumbangan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         MODAL KONFIRMASI HAPUS (LIQUID GLASS - ANTI HAPUS TIDAK SENGAJA)
+         ========================================================== -->
+    <div id="delete-confirm-modal" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="cancelSwipeDelete()" class="bottom-sheet-backdrop absolute inset-0"></div>
+        <div class="liquid-glass relative z-10 w-full max-w-sm rounded-3xl p-6 text-white text-center shadow-2xl border border-white/40 bg-sky-950/90">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/25 border border-rose-400/40 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="trash-2" class="w-6 h-6 text-rose-300"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-white mb-1">Konfirmasi Hapus Data</h3>
+            <p id="delete-confirm-text" class="text-xs text-sky-200 mb-5 leading-relaxed">
+                Apakah Anda yakin ingin menghapus data santri ini?
+            </p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="cancelSwipeDelete()" class="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-sky-100 transition cursor-pointer">
+                    Batal
+                </button>
+                <button onclick="confirmSwipeDelete()" class="py-2.5 px-4 rounded-xl bg-gradient-to-b from-rose-500 to-rose-700 hover:brightness-110 border-t border-rose-300/60 text-xs font-bold text-white shadow-lg transition cursor-pointer">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         MODAL KONFIRMASI STATUS BAYAR (LIQUID GLASS - SWIPE KANAN)
+         ========================================================== -->
+    <div id="status-confirm-modal" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="cancelSwipeStatus()" class="bottom-sheet-backdrop absolute inset-0"></div>
+        <div class="liquid-glass relative z-10 w-full max-w-sm rounded-3xl p-6 text-white text-center shadow-2xl border border-white/40 bg-sky-950/90">
+            <div id="status-confirm-icon-box" class="w-12 h-12 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-emerald-300"></i>
+            </div>
+            <h3 id="status-confirm-title" class="text-base font-extrabold text-white mb-1">Konfirmasi Status Bayar</h3>
+            <p id="status-confirm-text" class="text-xs text-sky-200 mb-5 leading-relaxed">
+                Apakah Anda yakin ingin mengubah status pembayaran santri ini?
+            </p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="cancelSwipeStatus()" class="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-sky-100 transition cursor-pointer">
+                    Batal
+                </button>
+                <button id="status-confirm-submit-btn" onclick="confirmSwipeStatus()" class="btn-water-3d py-2.5 px-4 rounded-xl text-xs font-bold text-white shadow-lg transition cursor-pointer">
+                    Ya, Ubah Status
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STATE GLOBAL, DATA CONTOH, UNDO/REDO & BACKUP
+        // ==========================================
+        let rekapData = [];
+        let donaturData = [];
+        let audioInitialized = false;
+        let soundEnabled = true;
+        let activeTab = 'santri';
+        let speedDialOpen = false;
+        let currentLogoPalette = ['#38bdf8', '#fde047', '#ffffff', '#7dd3fc'];
+        let logoBurstInterval = null;
+        let pendingDeleteId = null;
+        let pendingStatusId = null;
+
+        let undoStack = [];
+        let redoStack = [];
+
+        const SAMPLE_TEXT = `Sanawiyah 1
+1nama:salman alfarizi
+Ortu     : romli
+Alamat: durbuk
+Bayar   :
+      
+2 nama:m.abd qodir Jailani 
+ Ortu      :marhatib
+Alamat :nyato
+Bayar    : 
+
+3 nama:ach.ali iqbal maulana
+Ortu      : samheji
+Alamat : jerembe
+Bayar    :
+
+Sanawiyah 2
+4 nama: abdillah
+Ortu      : aminul hakam
+Alamat : laok songai
+Bayar    :sudah 
+
+5 nama: lora sirod
+Ortu      : bdr khozin
+Alamat : PP as, adiy
+Bayar    :
+
+6 nama : nibros
+Ortu       : badrud tamam
+Alamat : perumahan tad mahal
+Bayar    :`;
+
+        const SAMPLE_DONATUR_TEXT = `1. Nama: H. Ahmad Fauzi
+Kategori: Alumni
+Alamat: Bangkalan (Angkatan 2015)
+Nominal: 500.000
+
+2. Nama: Keluarga Besar H. Sulaiman
+Kategori: Donatur Luar
+Alamat: Surabaya
+Nominal: 1.000.000`;
+
+        function pushHistoryState() {
+            undoStack.push({
+                rekap: JSON.parse(JSON.stringify(rekapData)),
+                donatur: JSON.parse(JSON.stringify(donaturData))
+            });
+            if (undoStack.length > 30) undoStack.shift();
+            redoStack = [];
+            updateUndoRedoButtons();
+        }
+
+        function updateUndoRedoButtons() {
+            const btnUndo = document.getElementById('btn-undo');
+            const btnRedo = document.getElementById('btn-redo');
+            if (btnUndo) btnUndo.disabled = undoStack.length === 0;
+            if (btnRedo) btnRedo.disabled = redoStack.length === 0;
+        }
+
+        function undoAction() {
+            if (undoStack.length === 0) return;
+            redoStack.push({
+                rekap: JSON.parse(JSON.stringify(rekapData)),
+                donatur: JSON.parse(JSON.stringify(donaturData))
+            });
+            const prev = undoStack.pop();
+            rekapData = prev.rekap;
+            donaturData = prev.donatur;
+            syncBackToTextarea();
+            syncDonaturBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderTable();
+            renderDonaturTable();
+            updateUndoRedoButtons();
+            showToast('Perubahan dibatalkan (Undo)');
+        }
+
+        function redoAction() {
+            if (redoStack.length === 0) return;
+            undoStack.push({
+                rekap: JSON.parse(JSON.stringify(rekapData)),
+                donatur: JSON.parse(JSON.stringify(donaturData))
+            });
+            const next = redoStack.pop();
+            rekapData = next.rekap;
+            donaturData = next.donatur;
+            syncBackToTextarea();
+            syncDonaturBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderTable();
+            renderDonaturTable();
+            updateUndoRedoButtons();
+            showToast('Perubahan diulangi (Redo)');
+        }
+
+        function exportBackupJSON() {
+            const backupPayload = {
+                app: 'PP_AL-ASADY_HAFLAH',
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                rekapData,
+                donaturData,
+                defaultAmount: document.getElementById('default-amount').value,
+                customLogo: localStorage.getItem('pp_alasady_logo') || null
+            };
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_Haflah_PP_AL-ASADY_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            playBubbleSuccessSound();
+            showToast('File Backup (.json) berhasil diunduh!');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || (!Array.isArray(parsed.rekapData) && !Array.isArray(parsed.donaturData))) {
+                        showToast('Format file backup tidak valid!');
+                        return;
+                    }
+                    pushHistoryState();
+                    rekapData = parsed.rekapData || [];
+                    donaturData = parsed.donaturData || [];
+                    if (parsed.defaultAmount) {
+                        document.getElementById('default-amount').value = parsed.defaultAmount;
+                    }
+                    if (parsed.customLogo) {
+                        try { localStorage.setItem('pp_alasady_logo', parsed.customLogo); } catch (err) {}
+                        applyCustomLogo(parsed.customLogo);
+                    }
+                    syncBackToTextarea();
+                    syncDonaturBackToTextarea();
+                    saveToLocalStorage();
+                    updateStats();
+                    renderTable();
+                    renderDonaturTable();
+                    playBubbleSuccessSound();
+                    showToast('Data Backup berhasil dipulihkan!');
+                } catch (err) {
+                    showToast('Gagal membaca file backup (.json)!');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // ==========================================
+        // 2. SOUND EFFECTS RINGAN (REUSABLE SYNTH - ANTI LAG)
+        // ==========================================
+        let dropSynth = null;
+        let lastDropTime = 0;
+
+        async function initAudio() {
+            if (!audioInitialized && typeof Tone !== 'undefined') {
+                try {
+                    await Tone.start();
+                    dropSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.005, decay: 0.12, sustain: 0, release: 0.08 }
+                    }).toDestination();
+                    dropSynth.volume.value = -11;
+                    audioInitialized = true;
+                } catch (e) {}
+            }
+        }
+
+        function playWaterDropSound() {
+            if (!soundEnabled || !audioInitialized || !dropSynth || typeof Tone === 'undefined') return;
+            const nowMs = performance.now();
+            if (nowMs - lastDropTime < 90) return;
+            lastDropTime = nowMs;
+            try {
+                const now = Tone.now();
+                const baseFreq = 540 + Math.random() * 200;
+                dropSynth.triggerAttack(baseFreq, now);
+                dropSynth.frequency.exponentialRampToValueAtTime(baseFreq * 1.8, now + 0.1);
+                dropSynth.triggerRelease(now + 0.11);
+            } catch (e) {}
+        }
+
+        function playBubbleSuccessSound() {
+            if (!soundEnabled || !audioInitialized || !dropSynth || typeof Tone === 'undefined') return;
+            try {
+                const now = Tone.now();
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    dropSynth.triggerAttackRelease(freq, '32n', now + idx * 0.065);
+                });
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                if (icon) icon.setAttribute('data-lucide', 'volume-2');
+                initAudio().then(() => playWaterDropSound());
+                showToast('Efek suara air diaktifkan');
+            } else {
+                if (icon) icon.setAttribute('data-lucide', 'volume-x');
+                showToast('Efek suara dimatikan');
+            }
+            lucide.createIcons();
+        }
+
+        // Efek Riak Air (Ripple) & Suara ringan saat klik di layar
+        document.addEventListener('pointerdown', (e) => {
+            if (!audioInitialized) {
+                initAudio();
+            } else {
+                playWaterDropSound();
+            }
+
+            if (document.querySelectorAll('.water-ripple').length < 3) {
+                const ripple = document.createElement('div');
+                ripple.className = 'water-ripple';
+                ripple.style.left = e.clientX + 'px';
+                ripple.style.top = e.clientY + 'px';
+                document.body.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 700);
+            }
+        }, { passive: true });
+
+        // ==========================================
+        // 3. ENGINE PARTIKEL GELEMBUNG RINGAN (HEMAT BATERAI & GPU)
+        // ==========================================
+        function initBackgroundParticles() {
+            const canvas = document.getElementById('particle-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }, { passive: true });
+
+            const bubbleCount = Math.min(18, Math.max(10, Math.floor(width / 60)));
+            const bubbles = Array.from({ length: bubbleCount }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: 4 + Math.random() * 14,
+                speedY: 0.25 + Math.random() * 0.55,
+                driftX: (Math.random() - 0.5) * 0.35,
+                alpha: 0.08 + Math.random() * 0.14
+            }));
+
+            function animateParticles() {
+                if (document.visibilityState === 'visible') {
+                    ctx.clearRect(0, 0, width, height);
+                    bubbles.forEach(b => {
+                        b.y -= b.speedY;
+                        b.x += b.driftX;
+
+                        if (b.y + b.r < 0) {
+                            b.y = height + b.r;
+                            b.x = Math.random() * width;
+                        }
+                        if (b.x < -b.r) b.x = width + b.r;
+                        if (b.x > width + b.r) b.x = -b.r;
+
+                        ctx.beginPath();
+                        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(186, 230, 253, ${b.alpha})`;
+                        ctx.fill();
+                    });
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+        }
+
+        function triggerLogoBurst(particleCount = 10) {
+            const wrapper = document.getElementById('logo-aura-wrapper');
+            if (!wrapper || wrapper.querySelectorAll('.logo-burst-particle').length > 20) return;
+
+            for (let i = 0; i < particleCount; i++) {
+                const p = document.createElement('span');
+                p.className = 'logo-burst-particle';
+                const angle = (Math.PI * 2 * i) / particleCount + (Math.random() * 0.45);
+                const distance = 44 + Math.random() * 30;
+                const bx = Math.cos(angle) * distance;
+                const by = Math.sin(angle) * distance;
+
+                p.style.left = '50%';
+                p.style.top = '50%';
+                p.style.setProperty('--bx', `${bx}px`);
+                p.style.setProperty('--by', `${by}px`);
+                const color = currentLogoPalette[i % currentLogoPalette.length];
+                p.style.background = color;
+                p.style.boxShadow = `0 0 8px ${color}`;
+                p.style.width = `${3.5 + Math.random() * 3}px`;
+                p.style.height = p.style.width;
+
+                wrapper.appendChild(p);
+                setTimeout(() => p.remove(), 1400);
+            }
+        }
+
+        function startAmbientLogoBurst() {
+            if (logoBurstInterval) clearInterval(logoBurstInterval);
+            triggerLogoBurst(10);
+            logoBurstInterval = setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    triggerLogoBurst(6);
+                }
+            }, 1800);
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const viewSantri = document.getElementById('view-santri');
+            const viewDonatur = document.getElementById('view-donatur');
+            const btnSantri = document.getElementById('tab-btn-santri');
+            const btnDonatur = document.getElementById('tab-btn-donatur');
+            const mobSantri = document.getElementById('mob-nav-santri');
+            const mobDonatur = document.getElementById('mob-nav-donatur');
+
+            if (tab === 'santri') {
+                viewSantri.classList.remove('hidden');
+                viewDonatur.classList.add('hidden');
+                btnSantri.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer btn-water-3d text-white';
+                btnDonatur.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer text-sky-200 hover:bg-white/10';
+                if (mobSantri && mobDonatur) {
+                    mobSantri.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-bold text-white bg-sky-400/30 border border-sky-300/40';
+                    mobDonatur.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-semibold text-sky-200';
+                }
+            } else {
+                viewSantri.classList.add('hidden');
+                viewDonatur.classList.remove('hidden');
+                btnDonatur.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer btn-water-3d text-white';
+                btnSantri.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer text-sky-200 hover:bg-white/10';
+                if (mobSantri && mobDonatur) {
+                    mobDonatur.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-bold text-white bg-emerald-400/30 border border-emerald-300/40';
+                    mobSantri.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-semibold text-sky-200';
+                }
+            }
+        }
+
+        // ==========================================
+        // MOBILE UI: SPEED DIAL & BOTTOM SHEET
+        // ==========================================
+        function toggleSpeedDial(forceState) {
+            speedDialOpen = typeof forceState === 'boolean' ? forceState : !speedDialOpen;
+            const menu = document.getElementById('speed-dial-menu');
+            const icon = document.getElementById('speed-dial-icon');
+            if (speedDialOpen) {
+                menu.classList.remove('hidden');
+                menu.classList.add('flex');
+                icon.style.transform = 'rotate(45deg)';
+            } else {
+                menu.classList.add('hidden');
+                menu.classList.remove('flex');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function openBottomSheet() {
+            document.getElementById('quick-bottom-sheet').classList.remove('hidden');
+            setBottomSheetType(activeTab);
+        }
+
+        function closeBottomSheet() {
+            document.getElementById('quick-bottom-sheet').classList.add('hidden');
+        }
+
+        function setBottomSheetType(type) {
+            const btnS = document.getElementById('bs-type-santri');
+            const btnD = document.getElementById('bs-type-donatur');
+            const formS = document.getElementById('bs-form-santri');
+            const formD = document.getElementById('bs-form-donatur');
+            if (type === 'santri') {
+                formS.classList.remove('hidden');
+                formD.classList.add('hidden');
+                btnS.className = 'py-2 rounded-lg text-xs font-bold bg-sky-500/40 text-white border border-sky-300/40 cursor-pointer';
+                btnD.className = 'py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer';
+            } else {
+                formD.classList.remove('hidden');
+                formS.classList.add('hidden');
+                btnD.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500/40 text-white border border-emerald-300/40 cursor-pointer';
+                btnS.className = 'py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer';
+            }
+        }
+
+        function submitBottomSheetSantri() {
+            const nama = document.getElementById('bs-nama').value.trim();
+            if (!nama) {
+                showToast('Nama santri wajib diisi!');
+                return;
+            }
+            pushHistoryState();
+            const rawKelas = document.getElementById('bs-kelas').value.trim() || document.getElementById('target-kelas-input').value.trim() || 'Sanawiyah 1';
+            const formattedKelas = /^(kelas|sanawiyah|tsanawiyah|aliyah|ibtidaiyah)/i.test(rawKelas) ? smartCapitalize(rawKelas) : 'Kelas ' + smartCapitalize(rawKelas);
+
+            rekapData.push({
+                id: Date.now() + Math.random(),
+                kelas: formattedKelas,
+                nama: smartCapitalize(nama),
+                ortu: smartCapitalize(document.getElementById('bs-ortu').value || '-'),
+                alamat: smartCapitalize(document.getElementById('bs-alamat').value || '-'),
+                isPaid: false,
+                bayarText: 'Belum',
+                amount: 0
+            });
+
+            document.getElementById('bs-nama').value = '';
+            document.getElementById('bs-ortu').value = '';
+            document.getElementById('bs-alamat').value = '';
+            closeBottomSheet();
+            switchTab('santri');
+            syncBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderTable();
+            playBubbleSuccessSound();
+            showToast(`Santri ditambahkan ke ${formattedKelas}!`);
+        }
+
+        function submitBottomSheetDonatur() {
+            const nama = document.getElementById('bs-don-nama').value.trim();
+            if (!nama) {
+                showToast('Nama alumni/donatur wajib diisi!');
+                return;
+            }
+            pushHistoryState();
+            donaturData.push({
+                id: Date.now() + Math.random(),
+                nama: smartCapitalize(nama),
+                kategori: document.getElementById('bs-don-kat').value,
+                alamat: smartCapitalize(document.getElementById('bs-don-alamat').value || '-'),
+                amount: parseInt(document.getElementById('bs-don-nominal').value, 10) || 0
+            });
+
+            document.getElementById('bs-don-nama').value = '';
+            document.getElementById('bs-don-alamat').value = '';
+            document.getElementById('bs-don-nominal').value = '';
+            closeBottomSheet();
+            switchTab('donatur');
+            syncDonaturBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderDonaturTable();
+            playBubbleSuccessSound();
+            showToast('Sumbangan donatur berhasil ditambahkan!');
+        }
+
+        function smartCapitalize(str) {
+            if (!str) return '';
+            return str
+                .trim()
+                .replace(/\s+/g, ' ')
+                .split(' ')
+                .map(word => {
+                    const upper = word.toUpperCase();
+                    if (upper === 'PP' || upper === 'AL-AS\'ADY' || upper === 'M.' || upper === 'ACH.' || upper === 'UST.' || upper === 'H.') {
+                        return upper;
+                    }
+                    return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+                })
+                .join(' ');
+        }
+
+        function parsePaymentStatus(rawVal, defaultAmount) {
+            const cleaned = (rawVal || '').replace(/[✅✔️]/g, '').trim();
+            if (!cleaned || /^(-|belum|blm|kosong|0)$/i.test(cleaned)) {
+                return { isPaid: false, bayarText: 'Belum', amount: 0 };
+            }
+
+            const numMatch = cleaned.replace(/\./g, '').match(/(\d+)/);
+            if (numMatch) {
+                let val = parseInt(numMatch[1], 10);
+                if (/rb|ribu|k/i.test(cleaned) && val < 1000) val *= 1000;
+                return {
+                    isPaid: true,
+                    bayarText: 'Rp ' + val.toLocaleString('id-ID'),
+                    amount: val
+                };
+            }
+
+            if (/sudah|sdh|lunas|ok|beres|iya|ya/i.test(cleaned)) {
+                return {
+                    isPaid: true,
+                    bayarText: 'Sudah',
+                    amount: defaultAmount
+                };
+            }
+
+            return {
+                isPaid: true,
+                bayarText: smartCapitalize(cleaned),
+                amount: defaultAmount
+            };
+        }
+
+        function processSmartText(withSound = false) {
+            if (withSound && (rekapData.length > 0 || donaturData.length > 0)) {
+                pushHistoryState();
+            }
+            const rawText = document.getElementById('raw-input').value;
+            const defaultAmount = parseInt(document.getElementById('default-amount').value, 10) || 0;
+            const defaultKelas = smartCapitalize(document.getElementById('target-kelas-input').value || 'Sanawiyah 1');
+            const lines = rawText.split(/\r?\n/);
+
+            const parsedList = [];
+            let currentRecord = null;
+            let activeKelas = defaultKelas;
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                if (/^\*?\s*\(\s*iyuran/i.test(trimmed) || /^total\s*:/i.test(trimmed)) return;
+
+                const standaloneKelas = trimmed.replace(/[\*\=\-\[\]\(\)]/g, '').trim();
+                if (/^(kelas|sanawiyah|tsanawiyah|aliyah|ibtidaiyah)\s*[a-z0-9\s]*$/i.test(standaloneKelas) && !standaloneKelas.includes(':')) {
+                    activeKelas = smartCapitalize(standaloneKelas);
+                    return;
+                }
+
+                const namaMatch = trimmed.match(/^(?:\d+[\.\)\-\s]*)?nama\s*:\s*(.*)$/i);
+                if (namaMatch) {
+                    if (currentRecord) parsedList.push(currentRecord);
+                    currentRecord = {
+                        id: Date.now() + Math.random(),
+                        kelas: activeKelas,
+                        nama: smartCapitalize(namaMatch[1] || 'Tanpa Nama'),
+                        ortu: '-',
+                        alamat: '-',
+                        isPaid: false,
+                        bayarText: 'Belum',
+                        amount: 0
+                    };
+                    return;
+                }
+
+                const kelasMatch = trimmed.match(/^kelas\s*:\s*(.*)$/i);
+                if (kelasMatch && currentRecord) {
+                    const kVal = kelasMatch[1].trim();
+                    if (kVal) {
+                        currentRecord.kelas = /^(kelas|sanawiyah|tsanawiyah|aliyah|ibtidaiyah)/i.test(kVal) ? smartCapitalize(kVal) : 'Kelas ' + smartCapitalize(kVal);
+                    }
+                    return;
+                }
+
+                const ortuMatch = trimmed.match(/^(?:ortu|orang\s*tua|wali)\s*:\s*(.*)$/i);
+                if (ortuMatch && currentRecord) {
+                    currentRecord.ortu = smartCapitalize(ortuMatch[1] || '-');
+                    return;
+                }
+
+                const alamatMatch = trimmed.match(/^alamat\s*:\s*(.*)$/i);
+                if (alamatMatch && currentRecord) {
+                    currentRecord.alamat = smartCapitalize(alamatMatch[1] || '-');
+                    return;
+                }
+
+                const bayarMatch = trimmed.match(/^(?:bayar|status|iyuran|iuran)\s*:\s*(.*)$/i);
+                if (bayarMatch && currentRecord) {
+                    const statusObj = parsePaymentStatus(bayarMatch[1], defaultAmount);
+                    currentRecord.isPaid = statusObj.isPaid;
+                    currentRecord.bayarText = statusObj.bayarText;
+                    currentRecord.amount = statusObj.amount;
+                    return;
+                }
+            });
+
+            if (currentRecord) parsedList.push(currentRecord);
+
+            rekapData = parsedList;
+            saveToLocalStorage();
+            updateKelasFilters();
+            updateStats();
+            renderTable();
+
+            if (withSound) {
+                playBubbleSuccessSound();
+                showToast(`Berhasil merekap ${rekapData.length} data santri!`);
+            }
+        }
+
+        function processDonaturSmartText(withSound = false) {
+            if (withSound && (rekapData.length > 0 || donaturData.length > 0)) {
+                pushHistoryState();
+            }
+            const rawText = document.getElementById('donatur-raw-input').value;
+            const lines = rawText.split(/\r?\n/);
+
+            const parsedDonatur = [];
+            let current = null;
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                const namaMatch = trimmed.match(/^(?:\d+[\.\)\-\s]*)?nama\s*:\s*(.*)$/i);
+                if (namaMatch) {
+                    if (current) parsedDonatur.push(current);
+                    current = {
+                        id: Date.now() + Math.random(),
+                        nama: smartCapitalize(namaMatch[1] || 'Hamba Allah'),
+                        kategori: 'Donatur Luar',
+                        alamat: '-',
+                        amount: 0
+                    };
+                    return;
+                }
+
+                const katMatch = trimmed.match(/^(?:kategori|status|jenis)\s*:\s*(.*)$/i);
+                if (katMatch && current) {
+                    current.kategori = /alumni/i.test(katMatch[1]) ? 'Alumni' : 'Donatur Luar';
+                    return;
+                }
+
+                const alamatMatch = trimmed.match(/^(?:alamat|angkatan|ket)\s*:\s*(.*)$/i);
+                if (alamatMatch && current) {
+                    current.alamat = smartCapitalize(alamatMatch[1] || '-');
+                    return;
+                }
+
+                const nomMatch = trimmed.match(/^(?:nominal|sumbangan|donasi|bayar|jumlah)\s*:\s*(.*)$/i);
+                if (nomMatch && current) {
+                    const cleaned = nomMatch[1].replace(/\./g, '');
+                    const num = cleaned.match(/(\d+)/);
+                    if (num) {
+                        let val = parseInt(num[1], 10);
+                        if (/rb|ribu|k/i.test(nomMatch[1]) && val < 1000) val *= 1000;
+                        if (/jt|juta/i.test(nomMatch[1]) && val < 1000) val *= 1000000;
+                        current.amount = val;
+                    }
+                    return;
+                }
+            });
+
+            if (current) parsedDonatur.push(current);
+
+            donaturData = parsedDonatur;
+            saveToLocalStorage();
+            updateStats();
+            renderDonaturTable();
+
+            if (withSound) {
+                playBubbleSuccessSound();
+                showToast(`Berhasil merekap ${donaturData.length} data alumni/donatur!`);
+            }
+        }
+
+        function getUniqueKelasList() {
+            const set = new Set();
+            rekapData.forEach(item => {
+                set.add(item.kelas || 'Umum');
+            });
+            return Array.from(set);
+        }
+
+        function updateKelasFilters() {
+            const selectEl = document.getElementById('filter-kelas');
+            const pillsEl = document.getElementById('kelas-pills-container');
+            const currentVal = selectEl.value;
+            const kelasList = getUniqueKelasList();
+
+            selectEl.innerHTML = `<option value="ALL">Semua Kelas (${rekapData.length})</option>` +
+                kelasList.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+
+            if (kelasList.includes(currentVal)) {
+                selectEl.value = currentVal;
+            } else {
+                selectEl.value = 'ALL';
+            }
+
+            if (kelasList.length > 0) {
+                let pillsHtml = `<button onclick="selectKelasPill('ALL')" class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${selectEl.value === 'ALL' ? 'bg-sky-400/30 border-sky-300 text-white' : 'bg-sky-950/40 border-sky-300/20 text-sky-300 hover:bg-sky-400/15'}">Semua (${rekapData.length})</button>`;
+                kelasList.forEach(k => {
+                    const count = rekapData.filter(d => (d.kelas || 'Umum') === k).length;
+                    const active = selectEl.value === k;
+                    pillsHtml += `<button onclick="selectKelasPill('${escapeHtml(k).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${active ? 'bg-sky-400/30 border-sky-300 text-white' : 'bg-sky-950/40 border-sky-300/20 text-sky-300 hover:bg-sky-400/15'}">${escapeHtml(k)} (${count})</button>`;
+                });
+                pillsEl.innerHTML = pillsHtml;
+            } else {
+                pillsEl.innerHTML = '';
+            }
+        }
+
+        function selectKelasPill(kelasVal) {
+            document.getElementById('filter-kelas').value = kelasVal;
+            renderTable();
+        }
+
+        function updateStats() {
+            const totalSantri = rekapData.length;
+            const paidItems = rekapData.filter(d => d.isPaid);
+            const paid = paidItems.length;
+            const unpaid = totalSantri - paid;
+            const santriNominal = paidItems.reduce((sum, item) => sum + (item.amount || 0), 0);
+
+            const donaturCount = donaturData.length;
+            const donaturNominal = donaturData.reduce((sum, item) => sum + (item.amount || 0), 0);
+            const grandTotal = santriNominal + donaturNominal;
+
+            document.getElementById('stat-santri-summary').textContent = `${paid} / ${totalSantri} Lunas`;
+            document.getElementById('stat-santri-nominal').textContent = 'Rp ' + santriNominal.toLocaleString('id-ID');
+            document.getElementById('stat-unpaid').textContent = unpaid;
+            document.getElementById('stat-donatur-nominal').textContent = 'Rp ' + donaturNominal.toLocaleString('id-ID');
+            document.getElementById('stat-donatur-count').textContent = `${donaturCount} Donatur`;
+            document.getElementById('stat-grand-total').textContent = 'Rp ' + grandTotal.toLocaleString('id-ID');
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('rekap-tbody');
+            const filterKelas = document.getElementById('filter-kelas').value;
+            const filterStatus = document.getElementById('filter-status').value;
+            const search = document.getElementById('search-input').value.toLowerCase().trim();
+
+            updateKelasFilters();
+
+            const filtered = rekapData.filter(item => {
+                const itemKelas = item.kelas || 'Umum';
+                if (filterKelas !== 'ALL' && itemKelas !== filterKelas) return false;
+                if (filterStatus === 'PAID' && !item.isPaid) return false;
+                if (filterStatus === 'UNPAID' && item.isPaid) return false;
+                if (search) {
+                    const hay = `${itemKelas} ${item.nama} ${item.ortu} ${item.alamat}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-sky-300/70">
+                            <div class="flex flex-col items-center gap-2">
+                                <i data-lucide="inbox" class="w-8 h-8 opacity-60"></i>
+                                <span>Tidak ada data santri yang cocok atau teks belum diproses.</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((item, index) => {
+                const badgeClass = item.isPaid ? 'badge-lunas' : 'badge-belum';
+                const statusIcon = item.isPaid ? 'check-circle' : 'x-circle';
+                const statusLabel = item.isPaid ? (item.bayarText || 'Sudah') : 'Belum';
+
+                return `
+                    <tr data-swipe-id="${item.id}" class="swipe-row hover:bg-sky-400/10 transition group select-none">
+                        <td class="py-3 px-3 text-center font-semibold text-sky-300">${index + 1}</td>
+                        <td class="py-3 px-3">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-sky-400/15 border border-sky-300/25 text-xs font-semibold text-sky-200 whitespace-nowrap">
+                                ${escapeHtml(item.kelas || 'Umum')}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 font-bold text-white">${escapeHtml(item.nama)}</td>
+                        <td class="py-3 px-3 text-sky-100">${escapeHtml(item.ortu)}</td>
+                        <td class="py-3 px-3 text-sky-200 text-xs sm:text-sm">${escapeHtml(item.alamat)}</td>
+                        <td class="py-3 px-3 text-center">
+                            <button onclick="toggleRowStatus('${item.id}')" 
+                                class="${badgeClass} px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:scale-105 active:scale-95 transition"
+                                title="Klik untuk ubah status bayar">
+                                <i data-lucide="${statusIcon}" class="w-3.5 h-3.5 no-print"></i>
+                                <span>${escapeHtml(statusLabel)}</span>
+                            </button>
+                        </td>
+                        <td class="no-print py-3 px-2 text-center">
+                            <button onclick="promptDeleteRow('${item.id}')" class="p-1.5 rounded-lg text-rose-300/70 hover:text-rose-200 hover:bg-rose-500/20 transition cursor-pointer" title="Hapus baris ini">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            attachSwipeHandlers();
+            lucide.createIcons();
+        }
+
+        // Mobile UI Pattern: Swipe Actions pada Baris Santri dengan Konfirmasi
+        function attachSwipeHandlers() {
+            document.querySelectorAll('.swipe-row').forEach(row => {
+                let startX = 0;
+                let currentX = 0;
+                row.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                }, { passive: true });
+                row.addEventListener('touchmove', (e) => {
+                    currentX = e.touches[0].clientX - startX;
+                    if (Math.abs(currentX) > 15) {
+                        row.style.transform = `translateX(${Math.max(-90, Math.min(90, currentX))}px)`;
+                    }
+                }, { passive: true });
+                row.addEventListener('touchend', () => {
+                    const id = row.getAttribute('data-swipe-id');
+                    row.style.transform = '';
+                    if (currentX > 75) {
+                        promptToggleStatus(id);
+                    } else if (currentX < -75) {
+                        promptDeleteRow(id);
+                    }
+                    currentX = 0;
+                });
+            });
+        }
+
+        function promptToggleStatus(id) {
+            const item = rekapData.find(d => String(d.id) === String(id));
+            if (!item) return;
+            pendingStatusId = id;
+            const willBePaid = !item.isPaid;
+            const titleEl = document.getElementById('status-confirm-title');
+            const textEl = document.getElementById('status-confirm-text');
+            const iconBox = document.getElementById('status-confirm-icon-box');
+            const submitBtn = document.getElementById('status-confirm-submit-btn');
+
+            if (willBePaid) {
+                if (titleEl) titleEl.textContent = 'Konfirmasi Sudah Bayar';
+                if (textEl) textEl.innerHTML = `Tandai <b>${escapeHtml(item.nama)}</b> (${escapeHtml(item.kelas || 'Umum')}) sebagai <span class="text-emerald-300 font-bold">SUDAH BAYAR</span>?`;
+                if (iconBox) {
+                    iconBox.className = 'w-12 h-12 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-center mx-auto mb-3';
+                    iconBox.innerHTML = '<i data-lucide="check-circle-2" class="w-6 h-6 text-emerald-300"></i>';
+                }
+                if (submitBtn) {
+                    submitBtn.className = 'py-2.5 px-4 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-700 hover:brightness-110 border-t border-emerald-300/60 text-xs font-bold text-white shadow-lg transition cursor-pointer';
+                    submitBtn.textContent = 'Ya, Sudah Bayar';
+                }
+            } else {
+                if (titleEl) titleEl.textContent = 'Batalkan Status Lunas?';
+                if (textEl) textEl.innerHTML = `Ubah status <b>${escapeHtml(item.nama)}</b> (${escapeHtml(item.kelas || 'Umum')}) kembali menjadi <span class="text-rose-300 font-bold">BELUM BAYAR</span>?`;
+                if (iconBox) {
+                    iconBox.className = 'w-12 h-12 rounded-2xl bg-amber-500/25 border border-amber-400/40 flex items-center justify-center mx-auto mb-3';
+                    iconBox.innerHTML = '<i data-lucide="rotate-ccw" class="w-6 h-6 text-amber-300"></i>';
+                }
+                if (submitBtn) {
+                    submitBtn.className = 'py-2.5 px-4 rounded-xl bg-gradient-to-b from-amber-500 to-amber-700 hover:brightness-110 border-t border-amber-300/60 text-xs font-bold text-white shadow-lg transition cursor-pointer';
+                    submitBtn.textContent = 'Ya, Belum Bayar';
+                }
+            }
+
+            document.getElementById('status-confirm-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function cancelSwipeStatus() {
+            pendingStatusId = null;
+            document.getElementById('status-confirm-modal').classList.add('hidden');
+        }
+
+        function confirmSwipeStatus() {
+            if (pendingStatusId !== null) {
+                toggleRowStatus(pendingStatusId);
+                pendingStatusId = null;
+            }
+            document.getElementById('status-confirm-modal').classList.add('hidden');
+        }
+
+        function promptDeleteRow(id) {
+            const item = rekapData.find(d => String(d.id) === String(id));
+            if (!item) return;
+            pendingDeleteId = id;
+            const textEl = document.getElementById('delete-confirm-text');
+            if (textEl) {
+                textEl.innerHTML = `Apakah Anda yakin ingin menghapus data <b>${escapeHtml(item.nama)}</b> (${escapeHtml(item.kelas || 'Umum')})?`;
+            }
+            document.getElementById('delete-confirm-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function cancelSwipeDelete() {
+            pendingDeleteId = null;
+            document.getElementById('delete-confirm-modal').classList.add('hidden');
+        }
+
+        function confirmSwipeDelete() {
+            if (pendingDeleteId !== null) {
+                deleteRow(pendingDeleteId);
+                pendingDeleteId = null;
+            }
+            document.getElementById('delete-confirm-modal').classList.add('hidden');
+        }
+
+        function renderDonaturTable() {
+            const tbody = document.getElementById('donatur-tbody');
+            const filterKat = document.getElementById('filter-donatur-kat').value;
+
+            const filtered = donaturData.filter(item => {
+                if (filterKat !== 'ALL' && item.kategori !== filterKat) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 text-center text-sky-300/70">
+                            <div class="flex flex-col items-center gap-2">
+                                <i data-lucide="heart-handshake" class="w-8 h-8 opacity-60"></i>
+                                <span>Belum ada data sumbangan alumni atau donatur luar.</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((item, idx) => {
+                const isAlumni = item.kategori === 'Alumni';
+                const katBadge = isAlumni
+                    ? 'bg-amber-400/20 border-amber-300/40 text-amber-200'
+                    : 'bg-emerald-400/20 border-emerald-300/40 text-emerald-200';
+
+                return `
+                    <tr class="hover:bg-sky-400/10 transition">
+                        <td class="py-3 px-3 text-center font-semibold text-sky-300">${idx + 1}</td>
+                        <td class="py-3 px-3 font-bold text-white">${escapeHtml(item.nama)}</td>
+                        <td class="py-3 px-3">
+                            <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold ${katBadge} whitespace-nowrap">
+                                ${escapeHtml(item.kategori)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 text-sky-200 text-xs sm:text-sm">${escapeHtml(item.alamat)}</td>
+                        <td class="py-3 px-3 text-right font-bold text-emerald-300 whitespace-nowrap">
+                            Rp ${(item.amount || 0).toLocaleString('id-ID')}
+                        </td>
+                        <td class="no-print py-3 px-2 text-center">
+                            <button onclick="deleteDonaturRow('${item.id}')" class="p-1.5 rounded-lg text-rose-300/70 hover:text-rose-200 hover:bg-rose-500/20 transition cursor-pointer" title="Hapus donatur">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function deleteRow(id) {
+            pushHistoryState();
+            rekapData = rekapData.filter(d => String(d.id) !== String(id));
+            syncBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderTable();
+            showToast('Baris data santri dihapus (Klik Undo untuk membatalkan)');
+        }
+
+        function deleteDonaturRow(id) {
+            pushHistoryState();
+            donaturData = donaturData.filter(d => String(d.id) !== String(id));
+            syncDonaturBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderDonaturTable();
+            showToast('Data donatur dihapus (Klik Undo untuk membatalkan)');
+        }
+
+        function toggleRowStatus(id) {
+            const item = rekapData.find(d => String(d.id) === String(id));
+            if (!item) return;
+
+            pushHistoryState();
+            item.isPaid = !item.isPaid;
+            const defAmount = parseInt(document.getElementById('default-amount').value, 10) || 0;
+            if (item.isPaid) {
+                item.bayarText = 'Sudah';
+                item.amount = defAmount;
+            } else {
+                item.bayarText = 'Belum';
+                item.amount = 0;
+            }
+
+            syncBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderTable();
+            showToast(`Status ${item.nama}: ${item.isPaid ? 'SUDAH BAYAR' : 'BELUM BAYAR'}`);
+        }
+
+        function addManualEntry() {
+            const kelasEl = document.getElementById('add-kelas');
+            const namaEl = document.getElementById('add-nama');
+            const ortuEl = document.getElementById('add-ortu');
+            const alamatEl = document.getElementById('add-alamat');
+
+            if (!namaEl.value.trim()) {
+                showToast('Masukkan nama santri terlebih dahulu!');
+                return;
+            }
+
+            pushHistoryState();
+            const rawKelas = kelasEl.value.trim() || document.getElementById('target-kelas-input').value.trim() || 'Sanawiyah 1';
+            const formattedKelas = /^(kelas|sanawiyah|tsanawiyah|aliyah|ibtidaiyah)/i.test(rawKelas) ? smartCapitalize(rawKelas) : 'Kelas ' + smartCapitalize(rawKelas);
+
+            rekapData.push({
+                id: Date.now() + Math.random(),
+                kelas: formattedKelas,
+                nama: smartCapitalize(namaEl.value),
+                ortu: smartCapitalize(ortuEl.value || '-'),
+                alamat: smartCapitalize(alamatEl.value || '-'),
+                isPaid: false,
+                bayarText: 'Belum',
+                amount: 0
+            });
+
+            namaEl.value = '';
+            ortuEl.value = '';
+            alamatEl.value = '';
+
+            syncBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderTable();
+            playBubbleSuccessSound();
+            showToast(`Santri ditambahkan ke ${formattedKelas}!`);
+        }
+
+        function addManualDonatur() {
+            const namaEl = document.getElementById('add-donatur-nama');
+            const katEl = document.getElementById('add-donatur-kategori');
+            const alamatEl = document.getElementById('add-donatur-alamat');
+            const nomEl = document.getElementById('add-donatur-nominal');
+
+            if (!namaEl.value.trim()) {
+                showToast('Masukkan nama alumni/donatur terlebih dahulu!');
+                return;
+            }
+
+            pushHistoryState();
+            const nominalVal = parseInt(nomEl.value, 10) || 0;
+
+            donaturData.push({
+                id: Date.now() + Math.random(),
+                nama: smartCapitalize(namaEl.value),
+                kategori: katEl.value,
+                alamat: smartCapitalize(alamatEl.value || '-'),
+                amount: nominalVal
+            });
+
+            namaEl.value = '';
+            alamatEl.value = '';
+            nomEl.value = '';
+
+            syncDonaturBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderDonaturTable();
+            playBubbleSuccessSound();
+            showToast('Sumbangan berhasil ditambahkan!');
+        }
+
+        // ==========================================
+        // 6. FITUR CETAK SEMUA, LOGO PP ADAPTIF & SEMBURAN PARTIKEL
+        // ==========================================
+        function extractLogoColorsAndAdapt(imgElement) {
+            try {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 48;
+                canvas.height = 48;
+                ctx.drawImage(imgElement, 0, 0, 48, 48);
+                const data = ctx.getImageData(0, 0, 48, 48).data;
+
+                let rTotal = 0, gTotal = 0, bTotal = 0, count = 0;
+                let accentR = 56, accentG = 189, accentB = 248, maxSat = -1;
+
+                for (let i = 0; i < data.length; i += 4) {
+                    const a = data[i + 3];
+                    if (a < 128) continue;
+                    const r = data[i], g = data[i + 1], b = data[i + 2];
+                    rTotal += r; gTotal += g; bTotal += b; count++;
+
+                    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                    const sat = max - min;
+                    if (sat > maxSat && max > 40 && min < 220) {
+                        maxSat = sat;
+                        accentR = r; accentG = g; accentB = b;
+                    }
+                }
+
+                if (count > 0) {
+                    const avgR = Math.round(rTotal / count);
+                    const avgG = Math.round(gTotal / count);
+                    const avgB = Math.round(bTotal / count);
+
+                    const primaryHex = `rgb(${avgR}, ${avgG}, ${avgB})`;
+                    const accentHex = `rgb(${accentR}, ${accentG}, ${accentB})`;
+                    const softBg = `linear-gradient(135deg, rgba(${accentR}, ${accentG}, ${accentB}, 0.55) 0%, rgba(${avgR}, ${avgG}, ${avgB}, 0.85) 100%)`;
+
+                    const logoBox = document.getElementById('header-logo-box');
+                    logoBox.style.background = softBg;
+                    logoBox.style.borderColor = `rgba(${accentR}, ${accentG}, ${accentB}, 0.85)`;
+
+                    const wrapper = document.getElementById('logo-aura-wrapper');
+                    wrapper.style.setProperty('--logo-accent-glow', `rgba(${accentR}, ${accentG}, ${accentB}, 0.85)`);
+                    wrapper.style.setProperty('--logo-ring-color', `rgba(${accentR}, ${accentG}, ${accentB}, 0.9)`);
+
+                    currentLogoPalette = [accentHex, primaryHex, '#ffffff', '#fde047'];
+                    triggerLogoBurst(18);
+                }
+            } catch (e) {}
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                applyCustomLogo(dataUrl, true);
+                try {
+                    localStorage.setItem('pp_alasady_logo', dataUrl);
+                } catch (err) {}
+                playBubbleSuccessSound();
+                showToast('Logo diperbarui! Latar & efek semburan menyesuaikan warna logo.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyCustomLogo(dataUrl, isUserUploaded = false) {
+            if (!dataUrl) return;
+            const svgEl = document.getElementById('default-pp-svg');
+            const imgEl = document.getElementById('custom-pp-img');
+            const resetBtn = document.getElementById('reset-logo-btn');
+            imgEl.onload = function() {
+                extractLogoColorsAndAdapt(imgEl);
+                imgEl.classList.remove('hidden');
+                svgEl.classList.add('hidden');
+                if (resetBtn && isUserUploaded) resetBtn.classList.remove('hidden');
+            };
+            imgEl.onerror = function() {
+                // Jika file repo logo-pp.png tidak ditemukan, tetap gunakan emblem SVG bawaan
+                imgEl.classList.add('hidden');
+                svgEl.classList.remove('hidden');
+            };
+            imgEl.src = dataUrl;
+        }
+
+        function resetDefaultLogo(event) {
+            if (event) event.stopPropagation();
+            localStorage.removeItem('pp_alasady_logo');
+            const svgEl = document.getElementById('default-pp-svg');
+            const imgEl = document.getElementById('custom-pp-img');
+            const resetBtn = document.getElementById('reset-logo-btn');
+            const logoBox = document.getElementById('header-logo-box');
+            const wrapper = document.getElementById('logo-aura-wrapper');
+
+            imgEl.src = '';
+            imgEl.classList.add('hidden');
+            svgEl.classList.remove('hidden');
+            if (resetBtn) resetBtn.classList.add('hidden');
+
+            logoBox.style.background = '';
+            logoBox.style.borderColor = '';
+            wrapper.style.setProperty('--logo-accent-glow', 'rgba(56, 189, 248, 0.85)');
+            wrapper.style.setProperty('--logo-ring-color', 'rgba(186, 230, 253, 0.85)');
+            currentLogoPalette = ['#38bdf8', '#fde047', '#ffffff', '#7dd3fc'];
+            triggerLogoBurst(18);
+            showToast('Logo dikembalikan ke emblem bawaan PP AL-AS\'ADY');
+        }
+
+        function printRekap() {
+            if (rekapData.length === 0 && donaturData.length === 0) {
+                showToast('Belum ada data untuk dicetak!');
+                return;
+            }
+
+            const prevKelasFilter = document.getElementById('filter-kelas').value;
+            const prevStatusFilter = document.getElementById('filter-status').value;
+            const prevDonaturFilter = document.getElementById('filter-donatur-kat').value;
+
+            document.getElementById('filter-kelas').value = 'ALL';
+            document.getElementById('filter-status').value = 'ALL';
+            document.getElementById('filter-donatur-kat').value = 'ALL';
+            renderTable();
+            renderDonaturTable();
+
+            const logoBox = document.getElementById('header-logo-box').innerHTML;
+            document.getElementById('print-logo-container').innerHTML = logoBox;
+
+            const now = new Date();
+            document.getElementById('print-date').textContent = 'Dicetak: ' + now.toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+
+            const totalSantri = rekapData.length;
+            const paid = rekapData.filter(d => d.isPaid).length;
+            const santriNominal = rekapData.filter(d => d.isPaid).reduce((s, i) => s + (i.amount || 0), 0);
+            const donaturNominal = donaturData.reduce((s, i) => s + (i.amount || 0), 0);
+            const grandTotal = santriNominal + donaturNominal;
+
+            document.getElementById('print-summary').innerHTML = `
+                <span>Santri Lunas: ${paid}/${totalSantri} (Rp ${santriNominal.toLocaleString('id-ID')})</span>
+                <span>Alumni/Donatur: ${donaturData.length} (Rp ${donaturNominal.toLocaleString('id-ID')})</span>
+                <span>TOTAL KESELURUHAN: Rp ${grandTotal.toLocaleString('id-ID')}</span>
+            `;
+
+            playBubbleSuccessSound();
+            setTimeout(() => {
+                window.print();
+                document.getElementById('filter-kelas').value = prevKelasFilter;
+                document.getElementById('filter-status').value = prevStatusFilter;
+                document.getElementById('filter-donatur-kat').value = prevDonaturFilter;
+                renderTable();
+                renderDonaturTable();
+            }, 250);
+        }
+
+        function exportCSV() {
+            if (rekapData.length === 0 && donaturData.length === 0) {
+                showToast('Belum ada data untuk diunduh!');
+                return;
+            }
+            let csv = 'BAGIAN A: REKAP IYURAN SANTRI PER KELAS\n';
+            csv += 'No,Kelas,Nama Santri,Orang Tua,Alamat,Status Bayar,Nominal\n';
+            rekapData.forEach((item, idx) => {
+                const row = [
+                    idx + 1,
+                    `"${(item.kelas || 'Umum').replace(/"/g, '""')}"`,
+                    `"${item.nama.replace(/"/g, '""')}"`,
+                    `"${item.ortu.replace(/"/g, '""')}"`,
+                    `"${item.alamat.replace(/"/g, '""')}"`,
+                    `"${item.isPaid ? item.bayarText : 'Belum'}"`,
+                    item.amount || 0
+                ];
+                csv += row.join(',') + '\n';
+            });
+
+            csv += '\nBAGIAN B: SUMBANGAN ALUMNI & DONATUR LUAR\n';
+            csv += 'No,Nama Donatur,Kategori,Alamat/Angkatan,Nominal\n';
+            donaturData.forEach((item, idx) => {
+                const row = [
+                    idx + 1,
+                    `"${item.nama.replace(/"/g, '""')}"`,
+                    `"${item.kategori.replace(/"/g, '""')}"`,
+                    `"${item.alamat.replace(/"/g, '""')}"`,
+                    item.amount || 0
+                ];
+                csv += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Rekap_Lengkap_Haflah_PP_AL-ASADY_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            playBubbleSuccessSound();
+            showToast('File Excel (CSV) lengkap berhasil diunduh!');
+        }
+
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem('pp_alasady_rekap_data', JSON.stringify(rekapData));
+                localStorage.setItem('pp_alasady_raw_text', document.getElementById('raw-input').value);
+                localStorage.setItem('pp_alasady_donatur_data', JSON.stringify(donaturData));
+                localStorage.setItem('pp_alasady_donatur_raw', document.getElementById('donatur-raw-input').value);
+            } catch (e) {}
+        }
+
+        function generateSantriWAText() {
+            const kelasList = getUniqueKelasList();
+            let text = '';
+            let counter = 1;
+
+            kelasList.forEach(kelas => {
+                const items = rekapData.filter(d => (d.kelas || 'Umum') === kelas);
+                if (items.length === 0) return;
+
+                text += `*${kelas.toUpperCase()}*\n`;
+                items.forEach(item => {
+                    text += `${counter}. Nama : ${item.nama}\n`;
+                    text += `   Ortu   : ${item.ortu}\n`;
+                    text += `   Alamat : ${item.alamat}\n`;
+                    text += `   Bayar  : ${item.isPaid ? '✅ ' + item.bayarText : ''}\n\n`;
+                    counter++;
+                });
+            });
+            return text.trim();
+        }
+
+        function generateDonaturWAText() {
+            let text = '';
+            donaturData.forEach((item, idx) => {
+                text += `${idx + 1}. Nama : ${item.nama}\n`;
+                text += `   Kategori : ${item.kategori}\n`;
+                text += `   Alamat   : ${item.alamat}\n`;
+                text += `   Nominal  : Rp ${(item.amount || 0).toLocaleString('id-ID')}\n\n`;
+            });
+            return text.trim();
+        }
+
+        function generateFullWhatsAppText() {
+            const paidCount = rekapData.filter(d => d.isPaid).length;
+            const unpaidCount = rekapData.length - paidCount;
+            const santriNominal = rekapData.filter(d => d.isPaid).reduce((s, i) => s + (i.amount || 0), 0);
+            const donaturNominal = donaturData.reduce((s, i) => s + (i.amount || 0), 0);
+            const grandTotal = santriNominal + donaturNominal;
+
+            let text = `*( REKAP IYURAN & SUMBANGAN HAFLAH PP AL-AS'ADY )*\n`;
+            text += `Santri Lunas: ${paidCount}/${rekapData.length} | Belum: ${unpaidCount}\n`;
+            text += `Total Dana Terkumpul: *Rp ${grandTotal.toLocaleString('id-ID')}*\n`;
+            text += `==============================\n\n`;
+
+            if (rekapData.length > 0) {
+                text += `📚 *A. IYURAN SANTRI PER KELAS*\n\n`;
+                text += generateSantriWAText() + `\n\n`;
+            }
+
+            if (donaturData.length > 0) {
+                text += `🤝 *B. SUMBANGAN ALUMNI & DONATUR LUAR*\n\n`;
+                text += generateDonaturWAText() + `\n\n`;
+            }
+
+            text += `==============================\n`;
+            text += `• Total Iyuran Santri : Rp ${santriNominal.toLocaleString('id-ID')}\n`;
+            text += `• Total Alumni/Donatur: Rp ${donaturNominal.toLocaleString('id-ID')}\n`;
+            text += `• *GRAND TOTAL* : *Rp ${grandTotal.toLocaleString('id-ID')}*`;
+
+            return text.trim();
+        }
+
+        function syncBackToTextarea() {
+            document.getElementById('raw-input').value = generateSantriWAText();
+        }
+
+        function syncDonaturBackToTextarea() {
+            document.getElementById('donatur-raw-input').value = generateDonaturWAText();
+        }
+
+        function copyFormattedWA() {
+            if (rekapData.length === 0 && donaturData.length === 0) {
+                showToast('Belum ada data untuk disalin!');
+                return;
+            }
+            const text = generateFullWhatsAppText();
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+
+            playBubbleSuccessSound();
+            showToast('Seluruh rekap (Per Kelas + Alumni/Donatur) disalin untuk WA!');
+        }
+
+        function loadSampleData() {
+            document.getElementById('raw-input').value = SAMPLE_TEXT;
+            document.getElementById('donatur-raw-input').value = SAMPLE_DONATUR_TEXT;
+            processSmartText(false);
+            processDonaturSmartText(true);
+        }
+
+        function clearInput() {
+            document.getElementById('raw-input').value = '';
+            rekapData = [];
+            saveToLocalStorage();
+            updateStats();
+            renderTable();
+            showToast('Input data santri dibersihkan');
+        }
+
+        function clearDonaturInput() {
+            document.getElementById('donatur-raw-input').value = '';
+            donaturData = [];
+            saveToLocalStorage();
+            updateStats();
+            renderDonaturTable();
+            showToast('Input data donatur dibersihkan');
+        }
+
+        function escapeHtml(unsafe) {
+            return String(unsafe)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'glass-3d px-4 py-3 rounded-2xl text-sm font-semibold text-white flex items-center gap-2.5 shadow-xl transform transition-all duration-300 translate-y-4 opacity-0';
+            toast.innerHTML = `<i data-lucide="droplet" class="w-4 h-4 text-sky-300 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initBackgroundParticles();
+            
+            // Muat logo kustom dari localStorage atau cek file logo-pp.png di repo GitHub
+            try {
+                const savedLogo = localStorage.getItem('pp_alasady_logo');
+                if (savedLogo) {
+                    applyCustomLogo(savedLogo, true);
+                } else {
+                    applyCustomLogo('./logo-pp.png', false);
+                }
+            } catch (e) {}
+
+            // Muat data santri tersimpan dari LocalStorage atau gunakan contoh
+            try {
+                const savedRaw = localStorage.getItem('pp_alasady_raw_text');
+                const savedData = localStorage.getItem('pp_alasady_rekap_data');
+
+                if (savedData && JSON.parse(savedData).length > 0) {
+                    rekapData = JSON.parse(savedData);
+                    document.getElementById('raw-input').value = savedRaw || generateSantriWAText();
+                } else {
+                    document.getElementById('raw-input').value = SAMPLE_TEXT;
+                    processSmartText(false);
+                }
+            } catch (e) {
+                document.getElementById('raw-input').value = SAMPLE_TEXT;
+                processSmartText(false);
+            }
+
+            // Muat data donatur tersimpan dari LocalStorage atau gunakan contoh
+            try {
+                const savedDonaturRaw = localStorage.getItem('pp_alasady_donatur_raw');
+                const savedDonaturData = localStorage.getItem('pp_alasady_donatur_data');
+
+                if (savedDonaturData && JSON.parse(savedDonaturData).length > 0) {
+                    donaturData = JSON.parse(savedDonaturData);
+                    document.getElementById('donatur-raw-input').value = savedDonaturRaw || generateDonaturWAText();
+                } else {
+                    document.getElementById('donatur-raw-input').value = SAMPLE_DONATUR_TEXT;
+                    processDonaturSmartText(false);
+                }
+            } catch (e) {
+                document.getElementById('donatur-raw-input').value = SAMPLE_DONATUR_TEXT;
+                processDonaturSmartText(false);
+            }
+
+            updateStats();
+            renderTable();
+            renderDonaturTable();
+            startAmbientLogoBurst();
+        });
+    </script>
+</body>
+</html>
