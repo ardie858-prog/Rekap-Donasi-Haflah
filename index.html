@@ -296,7 +296,7 @@
     <div id="toast-container" class="fixed bottom-24 sm:bottom-6 right-4 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Container Utama -->
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-10">
         
         <!-- KOP SURAT KHUSUS CETAK (Hanya muncul saat di-Print / PDF) -->
         <div class="print-only hidden mb-6 pb-4 border-b-4 border-double border-black text-black">
@@ -353,8 +353,8 @@
 
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-sky-400/20 border border-sky-300/30 text-[11px] font-semibold text-sky-200 mb-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <span>SMART TEXT REKAPITULASI</span>
+                        <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="cloud-status-text">MENGHUBUNGKAN SINKRONISASI...</span>
                     </div>
                     <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-sm">
                         Iyuran & Donasi Haflah
@@ -385,7 +385,7 @@
                     </button>
                 </div>
                 <!-- Backup & Import -->
-                <button onclick="exportBackupJSON()" class="glass-3d px-3 py-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold text-sky-100 hover:bg-white/20 transition cursor-pointer" title="Backup Data ke File (.json)">
+                <button onclick="exportBackupJSON()" class="glass-3d px-3 py-2.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold text-sky-100 hover:bg-white/20 transition cursor-pointer" title="Backup Data ke File (.json) untuk dipindah ke HP lain">
                     <i data-lucide="download" class="w-4 h-4 text-amber-300"></i>
                     <span>Backup</span>
                 </button>
@@ -462,7 +462,7 @@
         </section>
 
         <!-- Navigasi Menu Tab (Per Kelas vs Alumni & Donatur) -->
-        <nav class="no-print glass-3d rounded-2xl p-2 mb-8 flex flex-wrap items-center justify-between gap-3">
+        <nav class="no-print glass-3d rounded-2xl p-2 mb-6 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button id="tab-btn-santri" onclick="switchTab('santri')" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer btn-water-3d text-white">
                     <i data-lucide="layers" class="w-4 h-4"></i>
@@ -475,18 +475,18 @@
             </div>
             <div class="text-xs text-sky-200 px-3 hidden md:block">
                 <i data-lucide="info" class="w-3.5 h-3.5 inline mr-1 text-sky-300"></i>
-                Tombol <b>Cetak Semua</b> & <b>Salin Semua WA</b> menggabungkan seluruh kelas & donatur.
+                Gunakan tombol <b>Backup</b> & <b>Import</b> untuk memindahkan data antar HP (Android ↔ iPhone).
             </div>
         </nav>
 
         <!-- ==========================================================
              VIEW 1: MENU IYURAN SANTRI PER KELAS
              ========================================================== -->
-        <div id="view-santri" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div id="view-santri" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
             
             <!-- Kolom Kiri: Input Teks Pintar Santri (5 Kolom) -->
             <div class="no-print lg:col-span-5 flex flex-col gap-6">
-                <div class="glass-3d rounded-3xl p-6 flex flex-col h-full">
+                <div class="glass-3d rounded-3xl p-5 sm:p-6 flex flex-col h-full">
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2.5">
                             <div class="p-2 rounded-xl bg-sky-400/20 border border-sky-300/30">
@@ -500,7 +500,7 @@
                     </div>
 
                     <p class="text-xs text-sky-200/90 mb-3 leading-relaxed">
-                        Anda bisa menulis header kelas di atas daftar (contoh: <b>Kelas 1</b> atau <b>Kelas: 2 Wustho</b>) atau memilih kelas tujuan di bawah ini sebelum memproses teks.
+                        Anda bisa menulis header kelas di atas daftar (contoh: <b>Sanawiyah 1</b>, <b>Kelas 3</b>, <b>Aliyah 1</b>) atau memilih kelas tujuan di bawah ini.
                     </p>
 
                     <!-- Pilih Kelas Tujuan Default saat Paste -->
@@ -526,9 +526,9 @@
                         </datalist>
                     </div>
 
-                    <textarea id="raw-input" rows="11" 
+                    <textarea id="raw-input" rows="10" 
                         class="w-full flex-grow rounded-2xl bg-sky-950/50 border border-sky-300/30 p-4 text-sm text-sky-50 placeholder-sky-400/50 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent transition resize-none font-mono leading-relaxed"
-                        placeholder="Tempel format teks santri di sini..."></textarea>
+                        placeholder="Tempel format teks santri dari WA di sini..."></textarea>
 
                     <!-- Pengaturan Nominal Default -->
                     <div class="mt-3 p-3 rounded-2xl bg-sky-950/40 border border-sky-400/20 flex items-center justify-between gap-3">
@@ -552,17 +552,17 @@
 
             <!-- Kolom Kanan: Hasil Rekap Per Kelas (7 Kolom) -->
             <div class="lg:col-span-7 print:col-span-12 flex flex-col gap-6">
-                <div class="glass-3d rounded-3xl p-6 flex flex-col h-full">
+                <div class="glass-3d rounded-3xl p-4 sm:p-6 flex flex-col h-full">
                     
                     <!-- Toolbar Atas Tabel -->
-                    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                         <div class="flex items-center gap-2.5">
                             <div class="p-2 rounded-xl bg-sky-400/20 border border-sky-300/30">
                                 <i data-lucide="table" class="w-5 h-5 text-sky-300"></i>
                             </div>
                             <div>
-                                <h2 class="text-lg font-bold text-white">Rekap Santri Per Kelas</h2>
-                                <p class="text-xs text-sky-200">Klik status bayar untuk mengubah lunas/belum</p>
+                                <h2 class="text-base sm:text-lg font-bold text-white">Rekap Santri Per Kelas</h2>
+                                <p class="text-[11px] sm:text-xs text-sky-200">Klik status bayar untuk mengubah lunas/belum</p>
                             </div>
                         </div>
 
@@ -581,7 +581,7 @@
                     </div>
 
                     <!-- Pill Ringkasan Per Kelas (Klik untuk filter cepat) -->
-                    <div id="kelas-pills-container" class="no-print flex flex-wrap gap-2 mb-4">
+                    <div id="kelas-pills-container" class="no-print flex flex-wrap gap-1.5 sm:gap-2 mb-4">
                         <!-- Diisi JS -->
                     </div>
 
@@ -592,7 +592,7 @@
                             <input type="text" id="search-input" oninput="renderTable()" placeholder="Cari nama santri, kelas, orang tua, atau alamat..."
                                 class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-sky-950/40 border border-sky-300/25 text-sm text-white placeholder-sky-300/50 focus:outline-none focus:ring-2 focus:ring-sky-400">
                         </div>
-                        <span class="text-[11px] text-sky-200/80 px-2 shrink-0 flex items-center gap-1">
+                        <span class="text-[11px] text-sky-200/80 px-1 shrink-0 flex items-center gap-1">
                             <i data-lucide="move-horizontal" class="w-3.5 h-3.5 text-sky-300"></i> Geser baris ke kanan: Lunas | ke kiri: Hapus
                         </span>
                     </div>
@@ -609,11 +609,11 @@
                                 <tr class="border-b border-sky-300/20 bg-sky-900/40 text-[9px] sm:text-xs uppercase tracking-tighter sm:tracking-wider text-sky-200">
                                     <th class="py-2 px-0.5 sm:py-3.5 sm:px-3 font-bold w-[7%] sm:w-10 text-center">No</th>
                                     <th class="hidden sm:table-cell py-3.5 px-3 font-bold">Kelas</th>
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[26%] sm:w-auto">Santri</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[25%] sm:w-auto">Santri</th>
                                     <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[17%] sm:w-auto">Ortu</th>
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[20%] sm:w-auto">Alamat</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[19%] sm:w-auto">Alamat</th>
                                     <th class="py-2 px-0.5 sm:py-3.5 sm:px-3 font-bold text-center w-[18%] sm:w-auto">Bayar</th>
-                                    <th class="no-print py-2 px-0.5 sm:py-3.5 sm:px-2 font-bold text-center w-[12%] sm:w-20">Aksi</th>
+                                    <th class="no-print py-2 px-0.5 sm:py-3.5 sm:px-2 font-bold text-center w-[14%] sm:w-20">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="rekap-tbody" class="divide-y divide-sky-300/10 text-[10px] sm:text-sm leading-tight">
@@ -675,7 +675,7 @@
 
             <!-- Kolom Kanan: Tabel Daftar Alumni & Donatur (7 Kolom) -->
             <div class="lg:col-span-7 print:col-span-12 flex flex-col gap-6">
-                <div class="glass-3d rounded-3xl p-6 flex flex-col h-full">
+                <div class="glass-3d rounded-3xl p-4 sm:p-6 flex flex-col h-full">
                     <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                         <div class="flex items-center gap-2.5">
                             <div class="p-2 rounded-xl bg-emerald-400/20 border border-emerald-300/30">
@@ -769,9 +769,9 @@
                 <span>Salin Rekap WA</span>
                 <span class="w-7 h-7 rounded-full bg-emerald-400/30 flex items-center justify-center"><i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-200"></i></span>
             </button>
-            <button onclick="printRekap(); toggleSpeedDial(false)" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl hover:scale-105 transition cursor-pointer">
-                <span>Cetak / PDF</span>
-                <span class="w-7 h-7 rounded-full bg-amber-400/30 flex items-center justify-center"><i data-lucide="printer" class="w-3.5 h-3.5 text-amber-200"></i></span>
+            <button onclick="exportBackupJSON(); toggleSpeedDial(false)" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl hover:scale-105 transition cursor-pointer">
+                <span>Backup File (.json)</span>
+                <span class="w-7 h-7 rounded-full bg-amber-400/30 flex items-center justify-center"><i data-lucide="download" class="w-3.5 h-3.5 text-amber-200"></i></span>
             </button>
         </div>
         <button id="speed-dial-btn" onclick="toggleSpeedDial()" class="btn-water-3d w-13 h-13 p-3.5 rounded-full text-white shadow-2xl flex items-center justify-center cursor-pointer" title="Menu Aksi Cepat (Speed Dial)">
@@ -925,69 +925,170 @@
         </div>
     </div>
 
-    <!-- ==========================================================
-         MODAL EDIT DATA SANTRI (LIQUID GLASS)
-         ========================================================== -->
-    <div id="edit-santri-modal" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-        <div onclick="closeEditSantriModal()" class="bottom-sheet-backdrop absolute inset-0"></div>
-        <div class="liquid-glass relative z-10 w-full max-w-md rounded-3xl p-6 text-white shadow-2xl border border-white/40 bg-sky-950/95">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-base font-extrabold flex items-center gap-2">
-                    <i data-lucide="edit-3" class="w-4 h-4 text-sky-300"></i> Edit Data Santri
-                </h3>
-                <button onclick="closeEditSantriModal()" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-sky-200 cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
+    <!-- Konfigurasi & Sinkronisasi Cloud Real-Time (Proyek: rekap-haflah-alasady) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-            <div class="space-y-3 text-left">
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-sky-200 mb-1">Kelas</label>
-                        <input type="text" id="edit-santri-kelas" list="kelas-suggestions" class="w-full px-3 py-2 rounded-xl bg-sky-900/70 border border-sky-300/30 text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-300">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-sky-200 mb-1">Nama Santri *</label>
-                        <input type="text" id="edit-santri-nama" class="w-full px-3 py-2 rounded-xl bg-sky-900/70 border border-sky-300/30 text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-300">
-                    </div>
-                </div>
+        // Konfigurasi penuh proyek rekap-haflah-alasady
+        const defaultProjectConfig = {
+            apiKey: "AIzaSyDR6B3EG4bn0KNNZ7ZYS2InkJwMmYW9T1w",
+            authDomain: "rekap-haflah-alasady.firebaseapp.com",
+            projectId: "rekap-haflah-alasady",
+            storageBucket: "rekap-haflah-alasady.firebasestorage.app",
+            messagingSenderId: "363886671500",
+            appId: "1:363886671500:web:aafffb06b9a61c5dd9ada9",
+            measurementId: "G-04D468VCGY"
+        };
 
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-sky-200 mb-1">Nama Orang Tua</label>
-                        <input type="text" id="edit-santri-ortu" class="w-full px-3 py-2 rounded-xl bg-sky-900/70 border border-sky-300/30 text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-300">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-sky-200 mb-1">Alamat</label>
-                        <input type="text" id="edit-santri-alamat" class="w-full px-3 py-2 rounded-xl bg-sky-900/70 border border-sky-300/30 text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-300">
-                    </div>
-                </div>
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : defaultProjectConfig;
 
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-sky-200 mb-1">Status Pembayaran</label>
-                        <select id="edit-santri-status" onchange="handleEditStatusChange()" class="w-full px-3 py-2 rounded-xl bg-sky-900/90 border border-sky-300/30 text-xs text-white focus:outline-none">
-                            <option value="UNPAID">Belum Bayar</option>
-                            <option value="PAID">Sudah Bayar</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-sky-200 mb-1">Nominal Bayar (Rp)</label>
-                        <input type="number" id="edit-santri-amount" step="5000" class="w-full px-3 py-2 rounded-xl bg-sky-900/70 border border-sky-300/30 text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-300">
-                    </div>
-                </div>
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'rekap-haflah-alasady';
 
-                <div class="grid grid-cols-2 gap-2.5 pt-2">
-                    <button onclick="closeEditSantriModal()" class="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-sky-100 transition cursor-pointer">
-                        Batal
-                    </button>
-                    <button onclick="saveEditedSantri()" class="btn-water-3d py-2.5 px-4 rounded-xl text-xs font-bold text-white shadow-lg transition cursor-pointer">
-                        Simpan Perubahan
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+        let db = null;
+        let auth = null;
+        let isRemoteUpdate = false;
+
+        function updateSyncBadge(connected, label) {
+            const dot = document.getElementById('cloud-status-dot');
+            const text = document.getElementById('cloud-status-text');
+            if (!dot || !text) return;
+            if (connected) {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                text.textContent = label || 'SINKRONISASI AKTIF (REAL-TIME)';
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                text.textContent = label || 'MODE LOKAL (OFFLINE)';
+            }
+        }
+
+        async function initCloudSync() {
+            try {
+                if (!firebaseConfig.apiKey && typeof __firebase_config === 'undefined') {
+                    updateSyncBadge(false, 'SIAP DIHUBUNGKAN (ISI API KEY)');
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const user = auth.currentUser;
+                if (!user) return;
+
+                updateSyncBadge(true, 'TERHUBUNG • SINKRON OTOMATIS');
+
+                // Pantau perubahan data santri secara real-time (Path Publik Bersama Panitia)
+                const santriCol = collection(db, 'artifacts', appId, 'public', 'data', 'santri_rekap');
+                onSnapshot(santriCol, (snapshot) => {
+                    isRemoteUpdate = true;
+                    const cloudItems = [];
+                    snapshot.forEach((docSnap) => {
+                        cloudItems.push({ ...docSnap.data(), id: docSnap.id });
+                    });
+                    // Urutkan berdasarkan waktu input atau nomor urut
+                    cloudItems.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    rekapData = cloudItems;
+                    try { localStorage.setItem('pp_alasady_rekap_data', JSON.stringify(rekapData)); } catch (e) {}
+                    updateStats();
+                    renderTable();
+                    isRemoteUpdate = false;
+                }, (err) => {
+                    console.warn('Sync santri menunggu izin:', err);
+                    updateSyncBadge(false, 'MODE LOKAL (PERIKSA ATURAN AKSES)');
+                });
+
+                // Pantau perubahan data donatur secara real-time
+                const donaturCol = collection(db, 'artifacts', appId, 'public', 'data', 'donatur_rekap');
+                onSnapshot(donaturCol, (snapshot) => {
+                    isRemoteUpdate = true;
+                    const cloudDonatur = [];
+                    snapshot.forEach((docSnap) => {
+                        cloudDonatur.push({ ...docSnap.data(), id: docSnap.id });
+                    });
+                    cloudDonatur.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    donaturData = cloudDonatur;
+                    try { localStorage.setItem('pp_alasady_donatur_data', JSON.stringify(donaturData)); } catch (e) {}
+                    updateStats();
+                    renderDonaturTable();
+                    isRemoteUpdate = false;
+                }, (err) => {
+                    console.warn('Sync donatur menunggu izin:', err);
+                });
+
+                // Hubungkan fungsi simpan lokal agar otomatis mendorong perubahan ke cloud
+                window.syncDataToCloud = async function() {
+                    if (isRemoteUpdate || !db || !auth?.currentUser) return;
+                    try {
+                        // Sinkronisasi seluruh entri santri
+                        const currentIds = new Set(rekapData.map(item => String(item.id)));
+                        for (let i = 0; i < rekapData.length; i++) {
+                            const item = rekapData[i];
+                            const docId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'santri_rekap', docId), {
+                                kelas: item.kelas || 'Umum',
+                                nama: item.nama || '',
+                                ortu: item.ortu || '-',
+                                alamat: item.alamat || '-',
+                                isPaid: !!item.isPaid,
+                                bayarText: item.bayarText || 'Belum',
+                                amount: Number(item.amount) || 0,
+                                createdAt: item.createdAt || (Date.now() + i)
+                            });
+                        }
+
+                        // Sinkronisasi seluruh entri donatur
+                        for (let i = 0; i < donaturData.length; i++) {
+                            const item = donaturData[i];
+                            const docId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'donatur_rekap', docId), {
+                                nama: item.nama || '',
+                                kategori: item.kategori || 'Donatur Luar',
+                                alamat: item.alamat || '-',
+                                amount: Number(item.amount) || 0,
+                                createdAt: item.createdAt || (Date.now() + i)
+                            });
+                        }
+                    } catch (e) {
+                        console.warn('Gagal mengirim pembaruan ke cloud:', e);
+                    }
+                };
+
+                window.deleteCloudSantriDoc = async function(id) {
+                    if (!db || !auth?.currentUser) return;
+                    try {
+                        const docId = String(id).replace(/[^a-zA-Z0-9_-]/g, '_');
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'santri_rekap', docId));
+                    } catch (e) {}
+                };
+
+                window.deleteCloudDonaturDoc = async function(id) {
+                    if (!db || !auth?.currentUser) return;
+                    try {
+                        const docId = String(id).replace(/[^a-zA-Z0-9_-]/g, '_');
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'donatur_rekap', docId));
+                    } catch (e) {}
+                };
+
+            } catch (error) {
+                console.warn('Inisialisasi cloud:', error);
+                updateSyncBadge(false, 'MODE LOKAL (OFFLINE)');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCloudSync();
+        });
+    </script>
 
     <script>
         // ==========================================
@@ -1008,6 +1109,13 @@
 
         let undoStack = [];
         let redoStack = [];
+
+        // Daftar Kelas Standar Pondok agar selalu muncul lengkap di menu pilihan
+        const DEFAULT_KELAS_LIST = [
+            'Sanawiyah 1', 'Sanawiyah 2', 'Sanawiyah 3',
+            'Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6',
+            'Aliyah 1', 'Aliyah 2', 'Aliyah 3'
+        ];
 
         const SAMPLE_TEXT = `Sanawiyah 1
 1nama:salman alfarizi
@@ -1124,7 +1232,7 @@ Nominal: 1.000.000`;
             a.click();
             URL.revokeObjectURL(url);
             playBubbleSuccessSound();
-            showToast('File Backup (.json) berhasil diunduh!');
+            showToast('File Backup (.json) berhasil diunduh! Kirim ke HP lain lalu klik Import.');
         }
 
         function importBackupJSON(event) {
@@ -1146,7 +1254,7 @@ Nominal: 1.000.000`;
                     }
                     if (parsed.customLogo) {
                         try { localStorage.setItem('pp_alasady_logo', parsed.customLogo); } catch (err) {}
-                        applyCustomLogo(parsed.customLogo);
+                        applyCustomLogo(parsed.customLogo, true);
                     }
                     syncBackToTextarea();
                     syncDonaturBackToTextarea();
@@ -1155,7 +1263,7 @@ Nominal: 1.000.000`;
                     renderTable();
                     renderDonaturTable();
                     playBubbleSuccessSound();
-                    showToast('Data Backup berhasil dipulihkan!');
+                    showToast(`Berhasil memulihkan ${rekapData.length} data santri & ${donaturData.length} donatur!`);
                 } catch (err) {
                     showToast('Gagal membaca file backup (.json)!');
                 }
@@ -1673,24 +1781,39 @@ Nominal: 1.000.000`;
             return Array.from(set);
         }
 
+        function getAllAvailableKelasList() {
+            const set = new Set(DEFAULT_KELAS_LIST);
+            rekapData.forEach(item => {
+                if (item.kelas) set.add(item.kelas);
+            });
+            return Array.from(set);
+        }
+
         function updateKelasFilters() {
             const selectEl = document.getElementById('filter-kelas');
             const pillsEl = document.getElementById('kelas-pills-container');
             const currentVal = selectEl.value;
-            const kelasList = getUniqueKelasList();
+            const activeKelasList = getUniqueKelasList();
+            const allKelasList = getAllAvailableKelasList();
 
+            // Dropdown menampilkan semua kelas standar + kelas aktif beserta jumlah santrinya
             selectEl.innerHTML = `<option value="ALL">Semua Kelas (${rekapData.length})</option>` +
-                kelasList.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+                allKelasList.map(k => {
+                    const count = rekapData.filter(d => (d.kelas || 'Umum') === k).length;
+                    return `<option value="${escapeHtml(k)}">${escapeHtml(k)} (${count})</option>`;
+                }).join('');
 
-            if (kelasList.includes(currentVal)) {
+            if (allKelasList.includes(currentVal)) {
                 selectEl.value = currentVal;
             } else {
                 selectEl.value = 'ALL';
             }
 
-            if (kelasList.length > 0) {
+            // Tombol pill cepat menampilkan kelas yang memiliki data (plus kelas yang sedang dipilih)
+            const pillKelas = Array.from(new Set([...activeKelasList, ...(selectEl.value !== 'ALL' ? [selectEl.value] : [])]));
+            if (pillKelas.length > 0) {
                 let pillsHtml = `<button onclick="selectKelasPill('ALL')" class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${selectEl.value === 'ALL' ? 'bg-sky-400/30 border-sky-300 text-white' : 'bg-sky-950/40 border-sky-300/20 text-sky-300 hover:bg-sky-400/15'}">Semua (${rekapData.length})</button>`;
-                kelasList.forEach(k => {
+                pillKelas.forEach(k => {
                     const count = rekapData.filter(d => (d.kelas || 'Umum') === k).length;
                     const active = selectEl.value === k;
                     pillsHtml += `<button onclick="selectKelasPill('${escapeHtml(k).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${active ? 'bg-sky-400/30 border-sky-300 text-white' : 'bg-sky-950/40 border-sky-300/20 text-sky-300 hover:bg-sky-400/15'}">${escapeHtml(k)} (${count})</button>`;
@@ -1751,7 +1874,7 @@ Nominal: 1.000.000`;
                         <td colspan="7" class="py-10 text-center text-sky-300/70">
                             <div class="flex flex-col items-center gap-2">
                                 <i data-lucide="inbox" class="w-8 h-8 opacity-60"></i>
-                                <span>Tidak ada data santri yang cocok atau teks belum diproses.</span>
+                                <span>Tidak ada data santri di kelas/filter ini.</span>
                             </div>
                         </td>
                     </tr>
@@ -2054,6 +2177,7 @@ Nominal: 1.000.000`;
         function deleteRow(id) {
             pushHistoryState();
             rekapData = rekapData.filter(d => String(d.id) !== String(id));
+            if (typeof window.deleteCloudSantriDoc === 'function') window.deleteCloudSantriDoc(id);
             syncBackToTextarea();
             saveToLocalStorage();
             updateStats();
@@ -2064,6 +2188,7 @@ Nominal: 1.000.000`;
         function deleteDonaturRow(id) {
             pushHistoryState();
             donaturData = donaturData.filter(d => String(d.id) !== String(id));
+            if (typeof window.deleteCloudDonaturDoc === 'function') window.deleteCloudDonaturDoc(id);
             syncDonaturBackToTextarea();
             saveToLocalStorage();
             updateStats();
@@ -2240,7 +2365,6 @@ Nominal: 1.000.000`;
                 if (resetBtn && isUserUploaded) resetBtn.classList.remove('hidden');
             };
             imgEl.onerror = function() {
-                // Jika file repo logo-pp.png tidak ditemukan, tetap gunakan emblem SVG bawaan
                 imgEl.classList.add('hidden');
                 svgEl.classList.remove('hidden');
             };
@@ -2369,6 +2493,9 @@ Nominal: 1.000.000`;
                 localStorage.setItem('pp_alasady_donatur_data', JSON.stringify(donaturData));
                 localStorage.setItem('pp_alasady_donatur_raw', document.getElementById('donatur-raw-input').value);
             } catch (e) {}
+            if (typeof window.syncDataToCloud === 'function') {
+                window.syncDataToCloud();
+            }
         }
 
         function generateSantriWAText() {
