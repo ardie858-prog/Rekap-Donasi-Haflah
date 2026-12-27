@@ -2544,34 +2544,34 @@ Nominal: 1.000.000`;
             try {
                 const savedRaw = localStorage.getItem('pp_alasady_raw_text');
                 const savedData = localStorage.getItem('pp_alasady_rekap_data');
+            // Muat data santri tersimpan dari LocalStorage (kotak input selalu kosong saat masuk aplikasi)
+            try {
+                const savedData = localStorage.getItem('pp_alasady_rekap_data');
+                document.getElementById('raw-input').value = '';
 
-                if (savedData && JSON.parse(savedData).length > 0) {
+                if (savedData !== null) {
                     rekapData = JSON.parse(savedData);
-                    document.getElementById('raw-input').value = savedRaw || generateSantriWAText();
                 } else {
-                    document.getElementById('raw-input').value = SAMPLE_TEXT;
-                    processSmartText(false);
+                    rekapData = [];
+                    saveToLocalStorage();
                 }
             } catch (e) {
-                document.getElementById('raw-input').value = SAMPLE_TEXT;
-                processSmartText(false);
+                rekapData = [];
             }
 
-            // Muat data donatur tersimpan dari LocalStorage atau gunakan contoh
+            // Muat data donatur tersimpan dari LocalStorage (data contoh tidak muncul kembali setelah dihapus)
             try {
-                const savedDonaturRaw = localStorage.getItem('pp_alasady_donatur_raw');
                 const savedDonaturData = localStorage.getItem('pp_alasady_donatur_data');
+                document.getElementById('donatur-raw-input').value = '';
 
-                if (savedDonaturData && JSON.parse(savedDonaturData).length > 0) {
+                if (savedDonaturData !== null) {
                     donaturData = JSON.parse(savedDonaturData);
-                    document.getElementById('donatur-raw-input').value = savedDonaturRaw || generateDonaturWAText();
                 } else {
-                    document.getElementById('donatur-raw-input').value = SAMPLE_DONATUR_TEXT;
-                    processDonaturSmartText(false);
+                    donaturData = [];
+                    saveToLocalStorage();
                 }
             } catch (e) {
-                document.getElementById('donatur-raw-input').value = SAMPLE_DONATUR_TEXT;
-                processDonaturSmartText(false);
+                donaturData = [];
             }
 
             updateStats();
