@@ -20,12 +20,33 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background: radial-gradient(circle at top left, #0284c7, #0369a1, #0c4a6e, #082f49);
             min-height: 100vh;
+            min-height: 100dvh;
             width: 100%;
-            max-width: 100vw;
+            max-width: 100%;
             overflow-x: hidden;
-            overscroll-behavior-x: none;
-            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+            -webkit-text-size-adjust: 100%;
             color: #f0f9ff;
+        }
+
+        /* Mencegah Auto-Zoom Layar di iPhone (iOS Safari) saat mengetik di kolom input */
+        @supports (-webkit-touch-callout: none) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Safe Area iPhone (Home Indicator & Bottom Safari Bar) */
+        .ios-bottom-bar {
+            bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+        }
+        .ios-speed-dial {
+            bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+        }
+        @media (min-width: 640px) {
+            .ios-speed-dial {
+                bottom: 1.5rem;
+            }
         }
 
         /* Canvas Partikel di Belakang (GPU Accelerated) */
@@ -581,18 +602,18 @@
                         A. Rekapitulasi Iyuran Santri Per Kelas
                     </div>
 
-                    <!-- Tabel Responsif Santri (Padat & Muat Layar HP Tanpa Geser Samping) -->
-                    <div class="overflow-x-auto rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow">
+                    <!-- Tabel Responsif Santri (Presisi di iPhone Safari & Android Chrome) -->
+                    <div class="w-full overflow-hidden rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow">
                         <table class="w-full text-left border-collapse table-fixed sm:table-auto">
                             <thead>
-                                <tr class="border-b border-sky-300/20 bg-sky-900/40 text-[9px] sm:text-xs uppercase tracking-tight sm:tracking-wider text-sky-200">
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-6 sm:w-10 text-center">No</th>
+                                <tr class="border-b border-sky-300/20 bg-sky-900/40 text-[9px] sm:text-xs uppercase tracking-tighter sm:tracking-wider text-sky-200">
+                                    <th class="py-2 px-0.5 sm:py-3.5 sm:px-3 font-bold w-[7%] sm:w-10 text-center">No</th>
                                     <th class="hidden sm:table-cell py-3.5 px-3 font-bold">Kelas</th>
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[25%] sm:w-auto">Santri</th>
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[19%] sm:w-auto">Ortu</th>
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[21%] sm:w-auto">Alamat</th>
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold text-center w-[19%] sm:w-auto">Bayar</th>
-                                    <th class="no-print py-2 px-0.5 sm:py-3.5 sm:px-2 font-bold text-center w-11 sm:w-20">Aksi</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[26%] sm:w-auto">Santri</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[17%] sm:w-auto">Ortu</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[20%] sm:w-auto">Alamat</th>
+                                    <th class="py-2 px-0.5 sm:py-3.5 sm:px-3 font-bold text-center w-[18%] sm:w-auto">Bayar</th>
+                                    <th class="no-print py-2 px-0.5 sm:py-3.5 sm:px-2 font-bold text-center w-[12%] sm:w-20">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="rekap-tbody" class="divide-y divide-sky-300/10 text-[10px] sm:text-sm leading-tight">
@@ -678,16 +699,16 @@
                         B. Daftar Sumbangan Alumni & Donatur Luar
                     </div>
 
-                    <div class="overflow-x-auto rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow">
+                    <div class="w-full overflow-hidden rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow">
                         <table class="w-full text-left border-collapse table-fixed sm:table-auto">
                             <thead>
-                                <tr class="border-b border-sky-300/20 bg-sky-900/40 text-[9px] sm:text-xs uppercase tracking-tight sm:tracking-wider text-sky-200">
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-6 sm:w-10 text-center">No</th>
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[31%] sm:w-auto">Donatur</th>
+                                <tr class="border-b border-sky-300/20 bg-sky-900/40 text-[9px] sm:text-xs uppercase tracking-tighter sm:tracking-wider text-sky-200">
+                                    <th class="py-2 px-0.5 sm:py-3.5 sm:px-3 font-bold w-[7%] sm:w-10 text-center">No</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[32%] sm:w-auto">Donatur</th>
                                     <th class="hidden sm:table-cell py-3.5 px-3 font-bold">Kategori</th>
                                     <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[26%] sm:w-auto">Alamat</th>
                                     <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold text-right w-[27%] sm:w-auto">Nominal</th>
-                                    <th class="no-print py-2 px-0.5 sm:py-3.5 sm:px-2 font-bold text-center w-6 sm:w-12"></th>
+                                    <th class="no-print py-2 px-0.5 sm:py-3.5 sm:px-2 font-bold text-center w-[8%] sm:w-12"></th>
                                 </tr>
                             </thead>
                             <tbody id="donatur-tbody" class="divide-y divide-sky-300/10 text-[10px] sm:text-sm leading-tight">
@@ -738,7 +759,7 @@
     <!-- ==========================================================
          MOBILE UI PATTERN 1: SPEED DIAL (FLOATING ACTION BUTTON)
          ========================================================== -->
-    <div id="speed-dial-container" class="no-print fixed bottom-24 sm:bottom-6 right-4 sm:right-5 z-40 flex flex-col items-end gap-2.5">
+    <div id="speed-dial-container" class="no-print ios-speed-dial fixed right-4 sm:right-5 z-40 flex flex-col items-end gap-2.5">
         <div id="speed-dial-menu" class="hidden flex-col items-end gap-2 mb-1 transition-all">
             <button onclick="openBottomSheet(); toggleSpeedDial(false)" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl hover:scale-105 transition cursor-pointer">
                 <span>+ Tambah Data Cepat</span>
@@ -761,7 +782,7 @@
     <!-- ==========================================================
          MOBILE UI PATTERN 2: FLOATING LIQUID GLASS TAB BAR (MOBILE)
          ========================================================== -->
-    <div id="mobile-bottom-bar" class="no-print sm:hidden fixed bottom-3 left-3 right-3 z-40 liquid-glass rounded-2xl p-1.5 flex items-center justify-around shadow-2xl">
+    <div id="mobile-bottom-bar" class="no-print sm:hidden ios-bottom-bar fixed left-3 right-3 z-40 liquid-glass rounded-2xl p-1.5 flex items-center justify-around shadow-2xl">
         <button onclick="switchTab('santri'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-santri" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-bold text-white bg-sky-400/30 border border-sky-300/40">
             <i data-lucide="layers" class="w-4 h-4"></i>
             <span>Per Kelas</span>
@@ -1746,7 +1767,7 @@ Nominal: 1.000.000`;
 
                 return `
                     <tr data-swipe-id="${item.id}" class="swipe-row hover:bg-sky-400/10 transition group select-none">
-                        <td class="py-2 px-1 sm:py-3 sm:px-3 text-center font-semibold text-sky-300 align-top sm:align-middle">${index + 1}</td>
+                        <td class="py-2 px-0.5 sm:py-3 sm:px-3 text-center font-semibold text-sky-300 align-top sm:align-middle">${index + 1}</td>
                         <td class="hidden sm:table-cell py-3 px-3 align-middle">
                             <span class="px-2 py-0.5 rounded-lg bg-sky-400/15 border border-sky-300/25 text-xs font-semibold text-sky-200 whitespace-nowrap">
                                 ${escapeHtml(item.kelas || 'Umum')}
@@ -1762,18 +1783,18 @@ Nominal: 1.000.000`;
                         <td class="py-2 px-1 sm:py-3 sm:px-3 text-sky-200 break-words align-top sm:align-middle">${escapeHtml(item.alamat)}</td>
                         <td class="py-2 px-0.5 sm:py-3 sm:px-3 text-center align-middle">
                             <button onclick="toggleRowStatus('${item.id}')" 
-                                class="${badgeClass} px-1.5 py-0.5 sm:px-3 sm:py-1.5 rounded-full text-[9px] sm:text-xs font-bold inline-flex items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer hover:scale-105 active:scale-95 transition whitespace-nowrap"
+                                class="${badgeClass} px-1 py-0.5 sm:px-3 sm:py-1.5 rounded-full text-[8.5px] sm:text-xs font-bold inline-flex items-center justify-center gap-0.5 sm:gap-1.5 cursor-pointer hover:scale-105 active:scale-95 transition max-w-full"
                                 title="Klik untuk ubah status bayar">
                                 <i data-lucide="${statusIcon}" class="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 no-print shrink-0"></i>
-                                <span>${escapeHtml(statusLabel)}</span>
+                                <span class="truncate">${escapeHtml(statusLabel)}</span>
                             </button>
                         </td>
                         <td class="no-print py-2 px-0.5 sm:py-3 sm:px-2 text-center align-middle">
                             <div class="inline-flex items-center justify-center gap-0.5 sm:gap-1">
-                                <button onclick="openEditSantriModal('${item.id}')" class="p-1 sm:p-1.5 rounded-lg text-sky-300/80 hover:text-white hover:bg-sky-400/25 transition cursor-pointer" title="Edit data santri">
+                                <button onclick="openEditSantriModal('${item.id}')" class="p-0.5 sm:p-1.5 rounded-lg text-sky-300/80 hover:text-white hover:bg-sky-400/25 transition cursor-pointer" title="Edit data santri">
                                     <i data-lucide="pencil" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
                                 </button>
-                                <button onclick="promptDeleteRow('${item.id}')" class="p-1 sm:p-1.5 rounded-lg text-rose-300/70 hover:text-rose-200 hover:bg-rose-500/20 transition cursor-pointer" title="Hapus baris ini">
+                                <button onclick="promptDeleteRow('${item.id}')" class="p-0.5 sm:p-1.5 rounded-lg text-rose-300/70 hover:text-rose-200 hover:bg-rose-500/20 transition cursor-pointer" title="Hapus baris ini">
                                     <i data-lucide="trash-2" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
                                 </button>
                             </div>
