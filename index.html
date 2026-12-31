@@ -453,12 +453,12 @@
                 </div>
             </div>
 
-            <!-- Total Keseluruhan -->
+            <!-- Sisa Saldo Akhir (Total Pemasukan - Total Pengeluaran) -->
             <div class="glass-3d glass-3d-card rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                    <p class="text-[11px] font-medium text-amber-200 truncate">Total Semua Dana</p>
+                    <p class="text-[11px] font-medium text-amber-200 truncate">Sisa Saldo Akhir</p>
                     <h3 id="stat-grand-total" class="text-sm sm:text-base font-extrabold text-amber-300 leading-tight mt-0.5 truncate">Rp 0</h3>
-                    <p class="text-[11px] text-amber-200/80 truncate">Santri + Donatur</p>
+                    <p id="stat-grand-total-sub" class="text-[10px] sm:text-[11px] text-amber-200/80 truncate">Masuk: Rp 0 | Keluar: Rp 0</p>
                 </div>
                 <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-400/20 border border-amber-300/30 flex items-center justify-center shrink-0">
                     <i data-lucide="wallet" class="w-4 h-4 text-amber-300"></i>
@@ -466,21 +466,25 @@
             </div>
         </section>
 
-        <!-- Navigasi Menu Tab (Per Kelas vs Alumni & Donatur) -->
+        <!-- Navigasi Menu Tab (Per Kelas vs Alumni & Donatur vs Pengeluaran) -->
         <nav class="no-print glass-3d rounded-2xl p-2 mb-6 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                <button id="tab-btn-santri" onclick="switchTab('santri')" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer btn-water-3d text-white">
+                <button id="tab-btn-santri" onclick="switchTab('santri')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer btn-water-3d text-white">
                     <i data-lucide="layers" class="w-4 h-4"></i>
-                    <span>Iyuran Santri (Per Kelas)</span>
+                    <span>Iyuran Santri</span>
                 </button>
-                <button id="tab-btn-donatur" onclick="switchTab('donatur')" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer text-sky-200 hover:bg-white/10">
+                <button id="tab-btn-donatur" onclick="switchTab('donatur')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer text-sky-200 hover:bg-white/10">
                     <i data-lucide="hand-coins" class="w-4 h-4 text-emerald-300"></i>
-                    <span>Sumbangan Alumni & Donatur</span>
+                    <span>Alumni & Donatur</span>
+                </button>
+                <button id="tab-btn-pengeluaran" onclick="switchTab('pengeluaran')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer text-sky-200 hover:bg-white/10">
+                    <i data-lucide="receipt" class="w-4 h-4 text-rose-300"></i>
+                    <span>Detail Pengeluaran</span>
                 </button>
             </div>
-            <div class="text-xs text-sky-200 px-3 hidden md:block">
+            <div class="text-xs text-sky-200 px-3 hidden lg:block">
                 <i data-lucide="info" class="w-3.5 h-3.5 inline mr-1 text-sky-300"></i>
-                Gunakan tombol <b>Backup</b> & <b>Import</b> untuk memindahkan data antar HP (Android ↔ iPhone).
+                Semua pemasukan santri, donatur, dan detail pengeluaran otomatis direkap menjadi <b>Sisa Saldo</b>.
             </div>
         </nav>
 
@@ -607,11 +611,11 @@
                         A. Rekapitulasi Iyuran Santri Per Kelas
                     </div>
 
-                    <!-- Tabel Responsif Santri (Presisi di iPhone Safari & Android Chrome) -->
-                    <div class="w-full overflow-hidden rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow">
+                    <!-- Tabel Responsif Santri (Tampil 10 Baris Pertama & Selebihnya Dapat Digulir di Dalam Kotak) -->
+                    <div class="w-full overflow-x-auto overflow-y-auto max-h-[430px] sm:max-h-[475px] print:max-h-none print:overflow-visible rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow relative">
                         <table class="w-full text-left border-collapse table-fixed sm:table-auto">
-                            <thead>
-                                <tr class="border-b border-sky-300/20 bg-sky-900/40 text-[9px] sm:text-xs uppercase tracking-tighter sm:tracking-wider text-sky-200">
+                            <thead class="sticky top-0 z-20 bg-[#08334f] print:static print:bg-slate-100 shadow-sm">
+                                <tr class="border-b border-sky-300/25 text-[9px] sm:text-xs uppercase tracking-tighter sm:tracking-wider text-sky-200">
                                     <th class="py-2 px-0.5 sm:py-3.5 sm:px-3 font-bold w-[7%] sm:w-10 text-center">No</th>
                                     <th class="hidden sm:table-cell py-3.5 px-3 font-bold">Kelas</th>
                                     <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[24%] sm:w-auto">Santri</th>
@@ -739,6 +743,118 @@
             </div>
         </div>
 
+        <!-- ==========================================================
+             VIEW 3: MENU DETAIL PENGELUARAN HAFLAH (LENGKAP)
+             (Tetap ikut tercetak saat window.print dipanggil!)
+             ========================================================== -->
+        <div id="view-pengeluaran" class="hidden print:block print-section-break grid grid-cols-1 lg:grid-cols-12 gap-8 mt-4">
+            
+            <!-- Kolom Kiri: Input Detail Pengeluaran (5 Kolom) -->
+            <div class="no-print lg:col-span-5 flex flex-col gap-6">
+                <div class="glass-3d rounded-3xl p-5 sm:p-6 flex flex-col h-full">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-rose-400/20 border border-rose-300/30">
+                                <i data-lucide="receipt" class="w-5 h-5 text-rose-300"></i>
+                            </div>
+                            <h2 class="text-lg font-bold text-white">Input Detail Pengeluaran</h2>
+                        </div>
+                        <button onclick="clearPengeluaranInput()" class="text-xs text-sky-300 hover:text-white underline cursor-pointer">
+                            Bersihkan
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-sky-200/90 mb-3 leading-relaxed">
+                        Tempel catatan pengeluaran dari WA (contoh: <b>Item: Sewa Terop & Sound</b>, <b>Kategori: Perlengkapan</b>, <b>Tanggal: 15 Mei 2026</b>, <b>Rincian: 2 set terop + 4 mic</b>, <b>Nominal: 1.500.000</b>) atau tambah manual di samping.
+                    </p>
+
+                    <textarea id="pengeluaran-raw-input" rows="8" 
+                        class="w-full rounded-2xl bg-sky-950/50 border border-sky-300/30 p-4 text-sm text-sky-50 placeholder-sky-400/50 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition resize-none font-mono leading-relaxed"
+                        placeholder="1. Item: Konsumsi Tamu & Undangan&#10;Kategori: Konsumsi&#10;Tanggal: 2026-05-15&#10;Rincian: 150 kotak nasi + air mineral (PJ: Ust. Hasan)&#10;Nominal: 2500000"></textarea>
+
+                    <button onclick="processPengeluaranSmartText(true)" class="btn-water-3d w-full mt-4 py-3.5 px-6 rounded-2xl font-bold text-white text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="wand-2" class="w-4 h-4"></i>
+                        <span>Proses Teks Pengeluaran</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Tabel Rincian Pengeluaran Lengkap (7 Kolom) -->
+            <div class="lg:col-span-7 print:col-span-12 flex flex-col gap-6">
+                <div class="glass-3d rounded-3xl p-4 sm:p-6 flex flex-col h-full">
+                    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-rose-400/20 border border-rose-300/30">
+                                <i data-lucide="file-text" class="w-5 h-5 text-rose-300"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-white">Rincian Pengeluaran Lengkap</h2>
+                                <p class="text-[11px] sm:text-xs text-sky-200">Total Keluar: <span id="pengeluaran-total-badge" class="font-bold text-rose-300">Rp 0</span> • Otomatis memotong saldo akhir</p>
+                            </div>
+                        </div>
+
+                        <select id="filter-pengeluaran-kat" onchange="renderPengeluaranTable()" class="rounded-xl bg-sky-950/60 border border-sky-300/30 px-3 py-2 text-xs font-semibold text-sky-100 focus:outline-none cursor-pointer">
+                            <option value="ALL">Semua Bidang / Kategori</option>
+                            <option value="Konsumsi">Konsumsi</option>
+                            <option value="Dekorasi & Panggung">Dekorasi & Panggung</option>
+                            <option value="Sound & Listrik">Sound & Listrik</option>
+                            <option value="Kesekretariatan & Cetak">Kesekretariatan & Cetak</option>
+                            <option value="Hadiah & Penghargaan">Hadiah & Penghargaan</option>
+                            <option value="Transportasi & Akomodasi">Transportasi & Akomodasi</option>
+                            <option value="Lain-lain">Lain-lain</option>
+                        </select>
+                    </div>
+
+                    <!-- Judul Bagian saat Print -->
+                    <div class="print-only hidden mb-2 mt-4 font-bold text-sm uppercase tracking-wide text-black">
+                        C. Rincian Pengeluaran Pelaksanaan Haflah
+                    </div>
+
+                    <div class="w-full overflow-x-auto overflow-y-auto max-h-[430px] sm:max-h-[475px] print:max-h-none print:overflow-visible rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow relative">
+                        <table class="w-full text-left border-collapse table-fixed sm:table-auto">
+                            <thead class="sticky top-0 z-20 bg-[#08334f] print:static print:bg-slate-100 shadow-sm">
+                                <tr class="border-b border-sky-300/25 text-[9px] sm:text-xs uppercase tracking-tighter sm:tracking-wider text-sky-200">
+                                    <th class="py-2 px-0.5 sm:py-3.5 sm:px-3 font-bold w-[7%] sm:w-10 text-center">No</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[27%] sm:w-auto">Keperluan / Item</th>
+                                    <th class="hidden sm:table-cell py-3.5 px-3 font-bold">Bidang & Tgl</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[27%] sm:w-auto">Detail Keterangan</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold text-right w-[25%] sm:w-auto">Biaya (Rp)</th>
+                                    <th class="no-print py-2 px-0.5 sm:py-3.5 sm:px-2 font-bold text-center w-[14%] sm:w-20">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pengeluaran-tbody" class="divide-y divide-sky-300/10 text-[10px] sm:text-sm leading-tight">
+                                <!-- Diisi JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Form Tambah Cepat Detail Pengeluaran -->
+                    <div class="no-print mt-4 pt-4 border-t border-sky-300/20 space-y-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="add-keluar-item" placeholder="Nama keperluan / barang *" class="sm:col-span-4 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                            <select id="add-keluar-kategori" class="sm:col-span-4 px-2.5 py-2 rounded-xl bg-sky-950/70 border border-sky-300/25 text-xs text-white focus:outline-none">
+                                <option value="Konsumsi">Konsumsi</option>
+                                <option value="Dekorasi & Panggung">Dekorasi & Panggung</option>
+                                <option value="Sound & Listrik">Sound & Listrik</option>
+                                <option value="Kesekretariatan & Cetak">Kesekretariatan & Cetak</option>
+                                <option value="Hadiah & Penghargaan">Hadiah & Penghargaan</option>
+                                <option value="Transportasi & Akomodasi">Transportasi & Akomodasi</option>
+                                <option value="Lain-lain">Lain-lain</option>
+                            </select>
+                            <input type="date" id="add-keluar-tanggal" class="sm:col-span-4 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="add-keluar-detail" placeholder="Detail lengkap (qty, harga satuan, toko, PJ/penerima nota)..." class="sm:col-span-7 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                            <input type="number" id="add-keluar-nominal" placeholder="Total Biaya (Rp) *" step="5000" class="sm:col-span-3 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                            <button onclick="addManualPengeluaran()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-rose-500/35 hover:bg-rose-500/55 border border-rose-300/40 text-xs font-bold text-white flex items-center justify-center gap-1 transition cursor-pointer">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Catat
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Area Tanda Tangan Khusus Cetak -->
         <div class="print-only hidden mt-10 text-black text-xs">
             <div class="flex justify-between px-8">
@@ -788,17 +904,21 @@
          MOBILE UI PATTERN 2: FLOATING LIQUID GLASS TAB BAR (MOBILE)
          ========================================================== -->
     <div id="mobile-bottom-bar" class="no-print sm:hidden ios-bottom-bar fixed left-3 right-3 z-40 liquid-glass rounded-2xl p-1.5 flex items-center justify-around shadow-2xl">
-        <button onclick="switchTab('santri'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-santri" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-bold text-white bg-sky-400/30 border border-sky-300/40">
+        <button onclick="switchTab('santri'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-santri" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-white bg-sky-400/30 border border-sky-300/40">
             <i data-lucide="layers" class="w-4 h-4"></i>
-            <span>Per Kelas</span>
+            <span>Santri</span>
         </button>
-        <button onclick="switchTab('donatur'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-donatur" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-semibold text-sky-200">
+        <button onclick="switchTab('donatur'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-donatur" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-semibold text-sky-200">
             <i data-lucide="hand-coins" class="w-4 h-4"></i>
-            <span>Alumni/Donatur</span>
+            <span>Donatur</span>
         </button>
-        <button onclick="openBottomSheet()" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-semibold text-sky-200">
+        <button onclick="switchTab('pengeluaran'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-pengeluaran" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-semibold text-sky-200">
+            <i data-lucide="receipt" class="w-4 h-4 text-rose-300"></i>
+            <span>Keluar</span>
+        </button>
+        <button onclick="openBottomSheet()" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-semibold text-sky-200">
             <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-300"></i>
-            <span>Input Cepat</span>
+            <span>Input</span>
         </button>
     </div>
 
@@ -819,9 +939,10 @@
             </div>
 
             <!-- Pilihan Jenis Input di Bottom Sheet -->
-            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-sky-950/60 border border-sky-300/20 mb-4">
-                <button id="bs-type-santri" onclick="setBottomSheetType('santri')" class="py-2 rounded-lg text-xs font-bold bg-sky-500/40 text-white border border-sky-300/40 cursor-pointer">Santri (Per Kelas)</button>
-                <button id="bs-type-donatur" onclick="setBottomSheetType('donatur')" class="py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer">Alumni / Donatur</button>
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-sky-950/60 border border-sky-300/20 mb-4">
+                <button id="bs-type-santri" onclick="setBottomSheetType('santri')" class="py-2 rounded-lg text-xs font-bold bg-sky-500/40 text-white border border-sky-300/40 cursor-pointer">Santri</button>
+                <button id="bs-type-donatur" onclick="setBottomSheetType('donatur')" class="py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer">Donatur</button>
+                <button id="bs-type-pengeluaran" onclick="setBottomSheetType('pengeluaran')" class="py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer">Pengeluaran</button>
             </div>
 
             <!-- Form Santri -->
@@ -851,6 +972,28 @@
                     <input type="number" id="bs-don-nominal" placeholder="Nominal (Rp)" step="10000" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
                 </div>
                 <button onclick="submitBottomSheetDonatur()" class="btn-water-3d w-full py-3 rounded-xl font-bold text-sm text-white cursor-pointer">Simpan Sumbangan</button>
+            </div>
+
+            <!-- Form Pengeluaran Cepat -->
+            <div id="bs-form-pengeluaran" class="space-y-3 hidden">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="bs-kel-item" placeholder="Nama Keperluan / Item *" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <select id="bs-kel-kat" class="px-3.5 py-2.5 rounded-xl bg-sky-950/80 border border-sky-300/30 text-xs text-white focus:outline-none">
+                        <option value="Konsumsi">Konsumsi</option>
+                        <option value="Dekorasi & Panggung">Dekorasi & Panggung</option>
+                        <option value="Sound & Listrik">Sound & Listrik</option>
+                        <option value="Kesekretariatan & Cetak">Kesekretariatan & Cetak</option>
+                        <option value="Hadiah & Penghargaan">Hadiah & Penghargaan</option>
+                        <option value="Transportasi & Akomodasi">Transportasi & Akomodasi</option>
+                        <option value="Lain-lain">Lain-lain</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="date" id="bs-kel-tgl" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white focus:outline-none">
+                    <input type="number" id="bs-kel-nominal" placeholder="Total Biaya (Rp) *" step="5000" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                </div>
+                <input type="text" id="bs-kel-detail" placeholder="Detail lengkap (qty, harga satuan, toko, PJ nota)..." class="w-full px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                <button onclick="submitBottomSheetPengeluaran()" class="btn-water-3d w-full py-3 rounded-xl font-bold text-sm text-white cursor-pointer">Simpan Detail Pengeluaran</button>
             </div>
         </div>
     </div>
@@ -1042,6 +1185,63 @@
     </div>
 
     <!-- ==========================================================
+         MODAL EDIT DETAIL PENGELUARAN (LIQUID GLASS)
+         ========================================================== -->
+    <div id="edit-pengeluaran-modal" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeEditPengeluaranModal()" class="bottom-sheet-backdrop absolute inset-0"></div>
+        <div class="liquid-glass relative z-10 w-full max-w-md rounded-3xl p-6 text-white shadow-2xl border border-white/40 bg-sky-950/95">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold flex items-center gap-2">
+                    <i data-lucide="pencil" class="w-4 h-4 text-rose-300"></i> Edit Detail Pengeluaran
+                </h3>
+                <button onclick="closeEditPengeluaranModal()" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-sky-200 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-left">
+                <div>
+                    <label class="block text-[11px] font-semibold text-sky-200 mb-1">Nama Keperluan / Barang</label>
+                    <input type="text" id="edit-keluar-item" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-900/60 border border-sky-300/30 text-xs font-semibold text-white focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-sky-200 mb-1">Bidang / Kategori</label>
+                        <select id="edit-keluar-kategori" class="w-full px-3 py-2.5 rounded-xl bg-sky-900/80 border border-sky-300/30 text-xs font-bold text-white focus:outline-none">
+                            <option value="Konsumsi">Konsumsi</option>
+                            <option value="Dekorasi & Panggung">Dekorasi & Panggung</option>
+                            <option value="Sound & Listrik">Sound & Listrik</option>
+                            <option value="Kesekretariatan & Cetak">Kesekretariatan & Cetak</option>
+                            <option value="Hadiah & Penghargaan">Hadiah & Penghargaan</option>
+                            <option value="Transportasi & Akomodasi">Transportasi & Akomodasi</option>
+                            <option value="Lain-lain">Lain-lain</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-sky-200 mb-1">Tanggal Transaksi</label>
+                        <input type="date" id="edit-keluar-tanggal" class="w-full px-3 py-2.5 rounded-xl bg-sky-900/60 border border-sky-300/30 text-xs text-white focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-sky-200 mb-1">Rincian Lengkap (Qty, Harga Satuan, Toko, PJ Nota)</label>
+                    <textarea id="edit-keluar-detail" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-sky-900/60 border border-sky-300/30 text-xs text-white focus:outline-none resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-sky-200 mb-1">Total Biaya Pengeluaran (Rp)</label>
+                    <input type="number" id="edit-keluar-amount" step="5000" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-900/60 border border-sky-300/30 text-xs font-bold text-rose-300 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                    <button onclick="closeEditPengeluaranModal()" class="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-sky-100 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button onclick="saveEditedPengeluaran()" class="btn-water-3d py-2.5 px-4 rounded-xl text-xs font-bold text-white shadow-lg transition cursor-pointer">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
          MODAL STATUS & AKTIVASI DATABASE CLOUD (FIREBASE FIRESTORE)
          ========================================================== -->
     <div id="db-setup-modal" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center p-4">
@@ -1169,21 +1369,24 @@ service cloud.firestore {
             async function pullFromCloudFast(isInitial = false) {
                 if (isSyncingBatch) return;
                 try {
-                    const [cloudSantri, cloudDonatur] = await Promise.all([
+                    const [cloudSantri, cloudDonatur, cloudPengeluaran] = await Promise.all([
                         fetchCollectionFast('santri_rekap'),
-                        fetchCollectionFast('donatur_rekap')
+                        fetchCollectionFast('donatur_rekap'),
+                        fetchCollectionFast('pengeluaran_rekap')
                     ]);
 
                     updateSyncBadge(
                         true,
                         'DATABASE AKTIF • SINKRON INSTAN',
-                        `Terhubung Instan ke Cloud Firestore (${firebaseConfig.projectId}). Total ${cloudSantri.length} santri & ${cloudDonatur.length} donatur.`
+                        `Terhubung Instan ke Cloud Firestore (${firebaseConfig.projectId}). ${cloudSantri.length} santri, ${cloudDonatur.length} donatur, ${cloudPengeluaran.length} pengeluaran.`
                     );
 
                     // Jika Cloud kosong tapi perangkat ini punya data lokal, langsung unggah otomatis
                     if (isInitial && !initialCloudChecked) {
                         initialCloudChecked = true;
-                        if ((cloudSantri.length === 0 && rekapData.length > 0) || (cloudDonatur.length === 0 && donaturData.length > 0)) {
+                        if ((cloudSantri.length === 0 && rekapData.length > 0) ||
+                            (cloudDonatur.length === 0 && donaturData.length > 0) ||
+                            (cloudPengeluaran.length === 0 && pengeluaranData.length > 0)) {
                             await window.syncDataToCloud();
                             return;
                         }
@@ -1191,6 +1394,7 @@ service cloud.firestore {
 
                     cloudSantri.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                     cloudDonatur.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    cloudPengeluaran.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
                     const newSantriStr = JSON.stringify(cloudSantri);
                     const oldSantriStr = JSON.stringify(rekapData);
@@ -1208,6 +1412,15 @@ service cloud.firestore {
                         try { localStorage.setItem('pp_alasady_donatur_data', newDonaturStr); } catch (e) {}
                         updateStats();
                         renderDonaturTable();
+                    }
+
+                    const newPengeluaranStr = JSON.stringify(cloudPengeluaran);
+                    const oldPengeluaranStr = JSON.stringify(pengeluaranData);
+                    if (newPengeluaranStr !== oldPengeluaranStr) {
+                        pengeluaranData = cloudPengeluaran;
+                        try { localStorage.setItem('pp_alasady_pengeluaran_data', newPengeluaranStr); } catch (e) {}
+                        updateStats();
+                        renderPengeluaranTable();
                     }
                 } catch (err) {
                     if (err.status === 403) {
@@ -1276,6 +1489,27 @@ service cloud.firestore {
                         });
                     }
 
+                    for (let i = 0; i < pengeluaranData.length; i++) {
+                        const item = pengeluaranData[i];
+                        const docId = makeSafeDocId(item.id, i);
+                        item.id = docId;
+                        if (!item.createdAt) item.createdAt = baseTime + i;
+
+                        writes.push({
+                            update: {
+                                name: `${DOC_PATH_PREFIX}/artifacts/${appId}/public/data/pengeluaran_rekap/${docId}`,
+                                fields: {
+                                    item: { stringValue: String(item.item || '') },
+                                    kategori: { stringValue: String(item.kategori || 'Lain-lain') },
+                                    tanggal: { stringValue: String(item.tanggal || '') },
+                                    detail: { stringValue: String(item.detail || '-') },
+                                    amount: { integerValue: String(Math.round(Number(item.amount) || 0)) },
+                                    createdAt: { integerValue: String(Math.round(Number(item.createdAt) || baseTime)) }
+                                }
+                            }
+                        });
+                    }
+
                     if (writes.length > 0) {
                         const res = await fetch(`${BASE_URL}:commit?key=${firebaseConfig.apiKey}`, {
                             method: 'POST',
@@ -1288,12 +1522,13 @@ service cloud.firestore {
                     try {
                         localStorage.setItem('pp_alasady_rekap_data', JSON.stringify(rekapData));
                         localStorage.setItem('pp_alasady_donatur_data', JSON.stringify(donaturData));
+                        localStorage.setItem('pp_alasady_pengeluaran_data', JSON.stringify(pengeluaranData));
                     } catch (e) {}
 
                     updateSyncBadge(
                         true,
                         'DATABASE AKTIF • SINKRON INSTAN',
-                        `Tersinkron ke Cloud Firestore (${firebaseConfig.projectId}). Total ${rekapData.length} santri & ${donaturData.length} donatur.`
+                        `Tersinkron ke Cloud Firestore (${firebaseConfig.projectId}). ${rekapData.length} santri, ${donaturData.length} donatur, ${pengeluaranData.length} pengeluaran.`
                     );
                     return true;
                 } catch (e) {
@@ -1317,6 +1552,15 @@ service cloud.firestore {
                 try {
                     const docId = makeSafeDocId(id);
                     await fetch(`${BASE_URL}/artifacts/${appId}/public/data/donatur_rekap/${docId}?key=${firebaseConfig.apiKey}`, {
+                        method: 'DELETE'
+                    });
+                } catch (e) {}
+            };
+
+            window.deleteCloudPengeluaranDoc = async function(id) {
+                try {
+                    const docId = makeSafeDocId(id);
+                    await fetch(`${BASE_URL}/artifacts/${appId}/public/data/pengeluaran_rekap/${docId}?key=${firebaseConfig.apiKey}`, {
                         method: 'DELETE'
                     });
                 } catch (e) {}
@@ -1369,6 +1613,7 @@ service cloud.firestore {
         // ==========================================
         let rekapData = [];
         let donaturData = [];
+        let pengeluaranData = [];
         let audioInitialized = false;
         let soundEnabled = true;
         let activeTab = 'santri';
@@ -1380,6 +1625,7 @@ service cloud.firestore {
         let pendingClearTarget = null;
         let editingSantriId = null;
         let editingDonaturId = null;
+        let editingPengeluaranId = null;
         const DEFAULT_NOMINAL_SANTRI = 70000;
         let undoStack = [];
         let redoStack = [];
@@ -1433,6 +1679,18 @@ Kategori: Donatur Luar
 Alamat: Surabaya
 Nominal: 1.000.000`;
 
+        const SAMPLE_PENGELUARAN_TEXT = `1. Item: Sewa Terop, Panggung & Kursi Tamu
+Kategori: Dekorasi & Panggung
+Tanggal: 2026-05-15
+Rincian: 3 set terop lengkung + 200 kursi plastik + karpet panggung (Vendor: Berkah Tenda, PJ: Ust. Mahrus)
+Nominal: 1850000
+
+2. Item: Konsumsi Tamu Undangan & Wali Santri
+Kategori: Konsumsi
+Tanggal: 2026-05-16
+Rincian: 150 kotak nasi @ Rp 15.000 + 10 dus air mineral gelas (Katering Bu Hj. Aminah)
+Nominal: 2450000`;
+
         function openDatabaseSetupModal() {
             document.getElementById('db-setup-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -1470,7 +1728,8 @@ Nominal: 1.000.000`;
         function pushHistoryState() {
             undoStack.push({
                 rekap: JSON.parse(JSON.stringify(rekapData)),
-                donatur: JSON.parse(JSON.stringify(donaturData))
+                donatur: JSON.parse(JSON.stringify(donaturData)),
+                pengeluaran: JSON.parse(JSON.stringify(pengeluaranData))
             });
             if (undoStack.length > 30) undoStack.shift();
             redoStack = [];
@@ -1488,17 +1747,21 @@ Nominal: 1.000.000`;
             if (undoStack.length === 0) return;
             redoStack.push({
                 rekap: JSON.parse(JSON.stringify(rekapData)),
-                donatur: JSON.parse(JSON.stringify(donaturData))
+                donatur: JSON.parse(JSON.stringify(donaturData)),
+                pengeluaran: JSON.parse(JSON.stringify(pengeluaranData))
             });
             const prev = undoStack.pop();
-            rekapData = prev.rekap;
-            donaturData = prev.donatur;
+            rekapData = prev.rekap || [];
+            donaturData = prev.donatur || [];
+            pengeluaranData = prev.pengeluaran || [];
             syncBackToTextarea();
             syncDonaturBackToTextarea();
+            syncPengeluaranBackToTextarea();
             saveToLocalStorage();
             updateStats();
             renderTable();
             renderDonaturTable();
+            renderPengeluaranTable();
             updateUndoRedoButtons();
             showToast('Perubahan dibatalkan (Undo)');
         }
@@ -1507,17 +1770,21 @@ Nominal: 1.000.000`;
             if (redoStack.length === 0) return;
             undoStack.push({
                 rekap: JSON.parse(JSON.stringify(rekapData)),
-                donatur: JSON.parse(JSON.stringify(donaturData))
+                donatur: JSON.parse(JSON.stringify(donaturData)),
+                pengeluaran: JSON.parse(JSON.stringify(pengeluaranData))
             });
             const next = redoStack.pop();
-            rekapData = next.rekap;
-            donaturData = next.donatur;
+            rekapData = next.rekap || [];
+            donaturData = next.donatur || [];
+            pengeluaranData = next.pengeluaran || [];
             syncBackToTextarea();
             syncDonaturBackToTextarea();
+            syncPengeluaranBackToTextarea();
             saveToLocalStorage();
             updateStats();
             renderTable();
             renderDonaturTable();
+            renderPengeluaranTable();
             updateUndoRedoButtons();
             showToast('Perubahan diulangi (Redo)');
         }
@@ -1525,10 +1792,11 @@ Nominal: 1.000.000`;
         function exportBackupJSON() {
             const backupPayload = {
                 app: 'PP_AL-ASADY_HAFLAH',
-                version: 2,
+                version: 3,
                 exportedAt: new Date().toISOString(),
                 rekapData,
                 donaturData,
+                pengeluaranData,
                 defaultAmount: document.getElementById('default-amount').value,
                 customLogo: localStorage.getItem('pp_alasady_logo') || null
             };
@@ -1550,7 +1818,7 @@ Nominal: 1.000.000`;
             reader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (!parsed || (!Array.isArray(parsed.rekapData) && !Array.isArray(parsed.donaturData))) {
+                    if (!parsed || (!Array.isArray(parsed.rekapData) && !Array.isArray(parsed.donaturData) && !Array.isArray(parsed.pengeluaranData))) {
                         showToast('Format file backup tidak valid!');
                         return;
                     }
@@ -1566,6 +1834,11 @@ Nominal: 1.000.000`;
                         id: `imp_d_${baseTime}_${idx}_${Math.floor(Math.random() * 10000)}`,
                         createdAt: baseTime + idx
                     }));
+                    pengeluaranData = (parsed.pengeluaranData || []).map((item, idx) => ({
+                        ...item,
+                        id: `imp_p_${baseTime}_${idx}_${Math.floor(Math.random() * 10000)}`,
+                        createdAt: baseTime + idx
+                    }));
                     if (parsed.defaultAmount) {
                         document.getElementById('default-amount').value = parsed.defaultAmount;
                     }
@@ -1575,12 +1848,14 @@ Nominal: 1.000.000`;
                     }
                     syncBackToTextarea();
                     syncDonaturBackToTextarea();
+                    syncPengeluaranBackToTextarea();
                     saveToLocalStorage();
                     updateStats();
                     renderTable();
                     renderDonaturTable();
+                    renderPengeluaranTable();
                     playBubbleSuccessSound();
-                    showToast(`Berhasil memulihkan ${rekapData.length} data santri & ${donaturData.length} donatur!`);
+                    showToast(`Berhasil memulihkan ${rekapData.length} santri, ${donaturData.length} donatur, & ${pengeluaranData.length} pengeluaran!`);
                 } catch (err) {
                     showToast('Gagal membaca file backup (.json)!');
                 }
@@ -1757,29 +2032,43 @@ Nominal: 1.000.000`;
             activeTab = tab;
             const viewSantri = document.getElementById('view-santri');
             const viewDonatur = document.getElementById('view-donatur');
+            const viewPengeluaran = document.getElementById('view-pengeluaran');
             const btnSantri = document.getElementById('tab-btn-santri');
             const btnDonatur = document.getElementById('tab-btn-donatur');
+            const btnPengeluaran = document.getElementById('tab-btn-pengeluaran');
             const mobSantri = document.getElementById('mob-nav-santri');
             const mobDonatur = document.getElementById('mob-nav-donatur');
+            const mobPengeluaran = document.getElementById('mob-nav-pengeluaran');
+
+            viewSantri.classList.add('hidden');
+            viewDonatur.classList.add('hidden');
+            viewPengeluaran.classList.add('hidden');
+
+            const inactiveDesk = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer text-sky-200 hover:bg-white/10';
+            const activeDesk = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer btn-water-3d text-white';
+
+            btnSantri.className = inactiveDesk;
+            btnDonatur.className = inactiveDesk;
+            btnPengeluaran.className = inactiveDesk;
+
+            if (mobSantri && mobDonatur && mobPengeluaran) {
+                mobSantri.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-semibold text-sky-200';
+                mobDonatur.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-semibold text-sky-200';
+                mobPengeluaran.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-semibold text-sky-200';
+            }
 
             if (tab === 'santri') {
                 viewSantri.classList.remove('hidden');
-                viewDonatur.classList.add('hidden');
-                btnSantri.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer btn-water-3d text-white';
-                btnDonatur.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer text-sky-200 hover:bg-white/10';
-                if (mobSantri && mobDonatur) {
-                    mobSantri.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-bold text-white bg-sky-400/30 border border-sky-300/40';
-                    mobDonatur.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-semibold text-sky-200';
-                }
-            } else {
-                viewSantri.classList.add('hidden');
+                btnSantri.className = activeDesk;
+                if (mobSantri) mobSantri.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-white bg-sky-400/30 border border-sky-300/40';
+            } else if (tab === 'donatur') {
                 viewDonatur.classList.remove('hidden');
-                btnDonatur.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer btn-water-3d text-white';
-                btnSantri.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer text-sky-200 hover:bg-white/10';
-                if (mobSantri && mobDonatur) {
-                    mobDonatur.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-bold text-white bg-emerald-400/30 border border-emerald-300/40';
-                    mobSantri.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-semibold text-sky-200';
-                }
+                btnDonatur.className = activeDesk;
+                if (mobDonatur) mobDonatur.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-white bg-emerald-400/30 border border-emerald-300/40';
+            } else {
+                viewPengeluaran.classList.remove('hidden');
+                btnPengeluaran.className = activeDesk;
+                if (mobPengeluaran) mobPengeluaran.className = 'flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-white bg-rose-400/30 border border-rose-300/40';
             }
         }
 
@@ -1813,18 +2102,30 @@ Nominal: 1.000.000`;
         function setBottomSheetType(type) {
             const btnS = document.getElementById('bs-type-santri');
             const btnD = document.getElementById('bs-type-donatur');
+            const btnP = document.getElementById('bs-type-pengeluaran');
             const formS = document.getElementById('bs-form-santri');
             const formD = document.getElementById('bs-form-donatur');
+            const formP = document.getElementById('bs-form-pengeluaran');
+
+            formS.classList.add('hidden');
+            formD.classList.add('hidden');
+            formP.classList.add('hidden');
+
+            btnS.className = 'py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer';
+            btnD.className = 'py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer';
+            btnP.className = 'py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer';
+
             if (type === 'santri') {
                 formS.classList.remove('hidden');
-                formD.classList.add('hidden');
                 btnS.className = 'py-2 rounded-lg text-xs font-bold bg-sky-500/40 text-white border border-sky-300/40 cursor-pointer';
-                btnD.className = 'py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer';
-            } else {
+            } else if (type === 'donatur') {
                 formD.classList.remove('hidden');
-                formS.classList.add('hidden');
                 btnD.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500/40 text-white border border-emerald-300/40 cursor-pointer';
-                btnS.className = 'py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer';
+            } else {
+                formP.classList.remove('hidden');
+                btnP.className = 'py-2 rounded-lg text-xs font-bold bg-rose-500/40 text-white border border-rose-300/40 cursor-pointer';
+                const tglEl = document.getElementById('bs-kel-tgl');
+                if (tglEl && !tglEl.value) tglEl.value = new Date().toISOString().slice(0, 10);
             }
         }
 
@@ -1888,6 +2189,35 @@ Nominal: 1.000.000`;
             renderDonaturTable();
             playBubbleSuccessSound();
             showToast('Sumbangan donatur berhasil ditambahkan!');
+        }
+
+        function submitBottomSheetPengeluaran() {
+            const item = document.getElementById('bs-kel-item').value.trim();
+            if (!item) {
+                showToast('Nama keperluan / barang wajib diisi!');
+                return;
+            }
+            pushHistoryState();
+            pengeluaranData.push({
+                id: Date.now() + Math.random(),
+                item: smartCapitalize(item),
+                kategori: document.getElementById('bs-kel-kat').value,
+                tanggal: document.getElementById('bs-kel-tgl').value || new Date().toISOString().slice(0, 10),
+                detail: document.getElementById('bs-kel-detail').value.trim() || '-',
+                amount: parseInt(document.getElementById('bs-kel-nominal').value, 10) || 0
+            });
+
+            document.getElementById('bs-kel-item').value = '';
+            document.getElementById('bs-kel-detail').value = '';
+            document.getElementById('bs-kel-nominal').value = '';
+            closeBottomSheet();
+            switchTab('pengeluaran');
+            syncPengeluaranBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderPengeluaranTable();
+            playBubbleSuccessSound();
+            showToast('Detail pengeluaran berhasil dicatat!');
         }
 
         function smartCapitalize(str) {
@@ -2103,6 +2433,88 @@ Nominal: 1.000.000`;
             }
         }
 
+        function processPengeluaranSmartText(withSound = false) {
+            if (withSound && (rekapData.length > 0 || donaturData.length > 0 || pengeluaranData.length > 0)) {
+                pushHistoryState();
+            }
+            const rawText = document.getElementById('pengeluaran-raw-input').value;
+            const lines = rawText.split(/\r?\n/);
+
+            const parsedKeluar = [];
+            let current = null;
+            const todayStr = new Date().toISOString().slice(0, 10);
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                const itemMatch = trimmed.match(/^(?:\d+[\.\)\-\s]*)?(?:item|keperluan|barang|nama|pengeluaran)\s*:\s*(.*)$/i);
+                if (itemMatch) {
+                    if (current) parsedKeluar.push(current);
+                    current = {
+                        id: Date.now() + Math.random(),
+                        item: smartCapitalize(itemMatch[1] || 'Pengeluaran Haflah'),
+                        kategori: 'Lain-lain',
+                        tanggal: todayStr,
+                        detail: '-',
+                        amount: 0
+                    };
+                    return;
+                }
+
+                const katMatch = trimmed.match(/^(?:kategori|bidang|sie|jenis)\s*:\s*(.*)$/i);
+                if (katMatch && current) {
+                    const k = katMatch[1].trim();
+                    if (/konsumsi|makan|minum/i.test(k)) current.kategori = 'Konsumsi';
+                    else if (/dekor|panggung|terop|tenda|kursi/i.test(k)) current.kategori = 'Dekorasi & Panggung';
+                    else if (/sound|listrik|lampu|genset|mic/i.test(k)) current.kategori = 'Sound & Listrik';
+                    else if (/sekretariat|cetak|banner|undangan|spanduk|atk/i.test(k)) current.kategori = 'Kesekretariatan & Cetak';
+                    else if (/hadiah|piagam|piala|penghargaan|bintang/i.test(k)) current.kategori = 'Hadiah & Penghargaan';
+                    else if (/transport|akomodasi|bensin|mobil|tamu/i.test(k)) current.kategori = 'Transportasi & Akomodasi';
+                    else current.kategori = smartCapitalize(k) || 'Lain-lain';
+                    return;
+                }
+
+                const tglMatch = trimmed.match(/^(?:tanggal|tgl|waktu)\s*:\s*(.*)$/i);
+                if (tglMatch && current) {
+                    current.tanggal = tglMatch[1].trim() || todayStr;
+                    return;
+                }
+
+                const detMatch = trimmed.match(/^(?:rincian|detail|keterangan|ket|qty|volume|nota|pj)\s*:\s*(.*)$/i);
+                if (detMatch && current) {
+                    const val = detMatch[1].trim();
+                    current.detail = current.detail === '-' ? val : `${current.detail} • ${val}`;
+                    return;
+                }
+
+                const nomMatch = trimmed.match(/^(?:nominal|biaya|harga|total|jumlah|keluar)\s*:\s*(.*)$/i);
+                if (nomMatch && current) {
+                    const cleaned = nomMatch[1].replace(/\./g, '');
+                    const num = cleaned.match(/(\d+)/);
+                    if (num) {
+                        let val = parseInt(num[1], 10);
+                        if (/rb|ribu|k/i.test(nomMatch[1]) && val < 1000) val *= 1000;
+                        if (/jt|juta/i.test(nomMatch[1]) && val < 1000) val *= 1000000;
+                        current.amount = val;
+                    }
+                    return;
+                }
+            });
+
+            if (current) parsedKeluar.push(current);
+
+            pengeluaranData = parsedKeluar;
+            saveToLocalStorage();
+            updateStats();
+            renderPengeluaranTable();
+
+            if (withSound) {
+                playBubbleSuccessSound();
+                showToast(`Berhasil merekap ${pengeluaranData.length} rincian pengeluaran!`);
+            }
+        }
+
         function getUniqueKelasList() {
             const set = new Set(DEFAULT_KELAS_LIST);
             rekapData.forEach(item => {
@@ -2152,14 +2564,27 @@ Nominal: 1.000.000`;
 
             const donaturCount = donaturData.length;
             const donaturNominal = donaturData.reduce((sum, item) => sum + (item.amount || 0), 0);
-            const grandTotal = santriNominal + donaturNominal;
+            const totalPemasukan = santriNominal + donaturNominal;
+
+            const totalPengeluaran = pengeluaranData.reduce((sum, item) => sum + (item.amount || 0), 0);
+            const sisaSaldo = totalPemasukan - totalPengeluaran;
 
             document.getElementById('stat-santri-summary').textContent = `${paid} / ${totalSantri} Lunas`;
             document.getElementById('stat-santri-nominal').textContent = 'Rp ' + santriNominal.toLocaleString('id-ID');
             document.getElementById('stat-unpaid').textContent = unpaid;
             document.getElementById('stat-donatur-nominal').textContent = 'Rp ' + donaturNominal.toLocaleString('id-ID');
             document.getElementById('stat-donatur-count').textContent = `${donaturCount} Donatur`;
-            document.getElementById('stat-grand-total').textContent = 'Rp ' + grandTotal.toLocaleString('id-ID');
+            document.getElementById('stat-grand-total').textContent = 'Rp ' + sisaSaldo.toLocaleString('id-ID');
+
+            const subEl = document.getElementById('stat-grand-total-sub');
+            if (subEl) {
+                subEl.textContent = `Masuk: Rp ${totalPemasukan.toLocaleString('id-ID')} | Keluar: Rp ${totalPengeluaran.toLocaleString('id-ID')}`;
+            }
+
+            const keluarBadge = document.getElementById('pengeluaran-total-badge');
+            if (keluarBadge) {
+                keluarBadge.textContent = 'Rp ' + totalPengeluaran.toLocaleString('id-ID');
+            }
         }
 
         function renderTable() {
@@ -2557,6 +2982,172 @@ Nominal: 1.000.000`;
             lucide.createIcons();
         }
 
+        // ==========================================
+        // RENDER & KELOLA TABEL DETAIL PENGELUARAN
+        // ==========================================
+        function renderPengeluaranTable() {
+            const tbody = document.getElementById('pengeluaran-tbody');
+            if (!tbody) return;
+            const filterKat = document.getElementById('filter-pengeluaran-kat').value;
+
+            const filtered = pengeluaranData.filter(item => {
+                if (filterKat !== 'ALL' && item.kategori !== filterKat) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 text-center text-sky-300/70">
+                            <div class="flex flex-col items-center gap-2">
+                                <i data-lucide="receipt" class="w-8 h-8 opacity-60"></i>
+                                <span>Belum ada catatan detail pengeluaran Haflah.</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((item, idx) => {
+                return `
+                    <tr class="hover:bg-sky-400/10 transition">
+                        <td class="py-2 px-1 sm:py-3 sm:px-3 text-center font-semibold text-sky-300 align-top sm:align-middle">${idx + 1}</td>
+                        <td class="py-2 px-1 sm:py-3 sm:px-3 font-bold text-white break-words align-top sm:align-middle">
+                            <div>${escapeHtml(item.item)}</div>
+                            <div class="sm:hidden mt-0.5 flex flex-wrap items-center gap-1">
+                                <span class="px-1.5 py-[1px] rounded bg-rose-400/20 border border-rose-300/30 text-[8px] font-semibold text-rose-200">
+                                    ${escapeHtml(item.kategori)}
+                                </span>
+                                <span class="text-[8px] text-sky-300">${escapeHtml(item.tanggal || '-')}</span>
+                            </div>
+                        </td>
+                        <td class="hidden sm:table-cell py-3 px-3 align-middle">
+                            <span class="px-2 py-0.5 rounded-full bg-rose-400/20 border border-rose-300/35 text-[11px] font-semibold text-rose-200 whitespace-nowrap block w-fit">
+                                ${escapeHtml(item.kategori)}
+                            </span>
+                            <span class="text-[11px] text-sky-300 mt-0.5 block">${escapeHtml(item.tanggal || '-')}</span>
+                        </td>
+                        <td class="py-2 px-1 sm:py-3 sm:px-3 text-sky-100 text-[9.5px] sm:text-xs break-words align-top sm:align-middle leading-snug">
+                            ${escapeHtml(item.detail || '-')}
+                        </td>
+                        <td class="py-2 px-1 sm:py-3 sm:px-3 text-right align-middle">
+                            <button onclick="openEditPengeluaranModal('${item.id}')" class="inline-flex items-center justify-end px-2 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/35 font-extrabold text-rose-200 text-[10px] sm:text-xs whitespace-nowrap transition cursor-pointer" title="Klik untuk edit detail & nominal pengeluaran">
+                                Rp ${(item.amount || 0).toLocaleString('id-ID')}
+                            </button>
+                        </td>
+                        <td class="no-print py-2 px-0.5 sm:py-3 sm:px-2 text-center align-middle">
+                            <div class="inline-flex items-center justify-center gap-0.5 sm:gap-1">
+                                <button onclick="openEditPengeluaranModal('${item.id}')" class="p-1 sm:p-1.5 rounded-lg bg-sky-400/15 text-sky-200 hover:text-white hover:bg-sky-400/30 transition cursor-pointer" title="Edit detail pengeluaran">
+                                    <i data-lucide="pencil" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                                </button>
+                                <button onclick="deletePengeluaranRow('${item.id}')" class="p-1 sm:p-1.5 rounded-lg bg-rose-500/15 text-rose-300 hover:text-rose-100 hover:bg-rose-500/30 transition cursor-pointer" title="Hapus pengeluaran">
+                                    <i data-lucide="trash-2" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function openEditPengeluaranModal(id) {
+            const item = pengeluaranData.find(d => String(d.id) === String(id));
+            if (!item) return;
+            editingPengeluaranId = id;
+
+            document.getElementById('edit-keluar-item').value = item.item || '';
+            document.getElementById('edit-keluar-kategori').value = item.kategori || 'Lain-lain';
+            document.getElementById('edit-keluar-tanggal').value = item.tanggal || new Date().toISOString().slice(0, 10);
+            document.getElementById('edit-keluar-detail').value = item.detail === '-' ? '' : (item.detail || '');
+            document.getElementById('edit-keluar-amount').value = Number(item.amount) || 0;
+
+            document.getElementById('edit-pengeluaran-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEditPengeluaranModal() {
+            editingPengeluaranId = null;
+            document.getElementById('edit-pengeluaran-modal').classList.add('hidden');
+        }
+
+        function saveEditedPengeluaran() {
+            if (editingPengeluaranId === null) return;
+            const item = pengeluaranData.find(d => String(d.id) === String(editingPengeluaranId));
+            if (!item) return;
+
+            const newItem = document.getElementById('edit-keluar-item').value.trim();
+            if (!newItem) {
+                showToast('Nama keperluan tidak boleh kosong!');
+                return;
+            }
+
+            pushHistoryState();
+            item.item = smartCapitalize(newItem);
+            item.kategori = document.getElementById('edit-keluar-kategori').value;
+            item.tanggal = document.getElementById('edit-keluar-tanggal').value || new Date().toISOString().slice(0, 10);
+            item.detail = document.getElementById('edit-keluar-detail').value.trim() || '-';
+            item.amount = parseInt(document.getElementById('edit-keluar-amount').value, 10) || 0;
+
+            closeEditPengeluaranModal();
+            syncPengeluaranBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderPengeluaranTable();
+            playBubbleSuccessSound();
+            showToast(`Detail pengeluaran ${item.item} diperbarui!`);
+        }
+
+        function deletePengeluaranRow(id) {
+            pushHistoryState();
+            pengeluaranData = pengeluaranData.filter(d => String(d.id) !== String(id));
+            if (typeof window.deleteCloudPengeluaranDoc === 'function') window.deleteCloudPengeluaranDoc(id);
+            syncPengeluaranBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderPengeluaranTable();
+            showToast('Catatan pengeluaran dihapus (Klik Undo untuk membatalkan)');
+        }
+
+        function addManualPengeluaran() {
+            const itemEl = document.getElementById('add-keluar-item');
+            const katEl = document.getElementById('add-keluar-kategori');
+            const tglEl = document.getElementById('add-keluar-tanggal');
+            const detEl = document.getElementById('add-keluar-detail');
+            const nomEl = document.getElementById('add-keluar-nominal');
+
+            if (!itemEl.value.trim()) {
+                showToast('Masukkan nama keperluan / barang terlebih dahulu!');
+                return;
+            }
+
+            pushHistoryState();
+            const nominalVal = parseInt(nomEl.value, 10) || 0;
+
+            pengeluaranData.push({
+                id: Date.now() + Math.random(),
+                item: smartCapitalize(itemEl.value),
+                kategori: katEl.value,
+                tanggal: tglEl.value || new Date().toISOString().slice(0, 10),
+                detail: detEl.value.trim() || '-',
+                amount: nominalVal
+            });
+
+            itemEl.value = '';
+            detEl.value = '';
+            nomEl.value = '';
+
+            syncPengeluaranBackToTextarea();
+            saveToLocalStorage();
+            updateStats();
+            renderPengeluaranTable();
+            playBubbleSuccessSound();
+            showToast('Rincian pengeluaran berhasil dicatat!');
+        }
+
         function deleteRow(id) {
             pushHistoryState();
             rekapData = rekapData.filter(d => String(d.id) !== String(id));
@@ -2778,7 +3369,7 @@ Nominal: 1.000.000`;
         }
 
         function printRekap() {
-            if (rekapData.length === 0 && donaturData.length === 0) {
+            if (rekapData.length === 0 && donaturData.length === 0 && pengeluaranData.length === 0) {
                 showToast('Belum ada data untuk dicetak!');
                 return;
             }
@@ -2786,12 +3377,15 @@ Nominal: 1.000.000`;
             const prevKelasFilter = document.getElementById('filter-kelas').value;
             const prevStatusFilter = document.getElementById('filter-status').value;
             const prevDonaturFilter = document.getElementById('filter-donatur-kat').value;
+            const prevPengeluaranFilter = document.getElementById('filter-pengeluaran-kat').value;
 
             document.getElementById('filter-kelas').value = 'ALL';
             document.getElementById('filter-status').value = 'ALL';
             document.getElementById('filter-donatur-kat').value = 'ALL';
+            document.getElementById('filter-pengeluaran-kat').value = 'ALL';
             renderTable();
             renderDonaturTable();
+            renderPengeluaranTable();
 
             const logoBox = document.getElementById('header-logo-box').innerHTML;
             document.getElementById('print-logo-container').innerHTML = logoBox;
@@ -2805,12 +3399,13 @@ Nominal: 1.000.000`;
             const paid = rekapData.filter(d => d.isPaid).length;
             const santriNominal = rekapData.filter(d => d.isPaid).reduce((s, i) => s + (i.amount || 0), 0);
             const donaturNominal = donaturData.reduce((s, i) => s + (i.amount || 0), 0);
-            const grandTotal = santriNominal + donaturNominal;
+            const pengeluaranNominal = pengeluaranData.reduce((s, i) => s + (i.amount || 0), 0);
+            const sisaSaldo = (santriNominal + donaturNominal) - pengeluaranNominal;
 
             document.getElementById('print-summary').innerHTML = `
-                <span>Santri Lunas: ${paid}/${totalSantri} (Rp ${santriNominal.toLocaleString('id-ID')})</span>
-                <span>Alumni/Donatur: ${donaturData.length} (Rp ${donaturNominal.toLocaleString('id-ID')})</span>
-                <span>TOTAL KESELURUHAN: Rp ${grandTotal.toLocaleString('id-ID')}</span>
+                <span>Masuk (Santri ${paid}/${totalSantri} + Donatur): Rp ${(santriNominal + donaturNominal).toLocaleString('id-ID')}</span>
+                <span>Pengeluaran (${pengeluaranData.length} item): Rp ${pengeluaranNominal.toLocaleString('id-ID')}</span>
+                <span>SISA SALDO AKHIR: Rp ${sisaSaldo.toLocaleString('id-ID')}</span>
             `;
 
             playBubbleSuccessSound();
@@ -2819,13 +3414,15 @@ Nominal: 1.000.000`;
                 document.getElementById('filter-kelas').value = prevKelasFilter;
                 document.getElementById('filter-status').value = prevStatusFilter;
                 document.getElementById('filter-donatur-kat').value = prevDonaturFilter;
+                document.getElementById('filter-pengeluaran-kat').value = prevPengeluaranFilter;
                 renderTable();
                 renderDonaturTable();
+                renderPengeluaranTable();
             }, 250);
         }
 
         function exportCSV() {
-            if (rekapData.length === 0 && donaturData.length === 0) {
+            if (rekapData.length === 0 && donaturData.length === 0 && pengeluaranData.length === 0) {
                 showToast('Belum ada data untuk diunduh!');
                 return;
             }
@@ -2857,6 +3454,20 @@ Nominal: 1.000.000`;
                 csv += row.join(',') + '\n';
             });
 
+            csv += '\nBAGIAN C: DETAIL PENGELUARAN PELAKSANAAN HAFLAH\n';
+            csv += 'No,Keperluan/Item,Kategori,Tanggal,Detail Keterangan,Biaya\n';
+            pengeluaranData.forEach((item, idx) => {
+                const row = [
+                    idx + 1,
+                    `"${item.item.replace(/"/g, '""')}"`,
+                    `"${item.kategori.replace(/"/g, '""')}"`,
+                    `"${(item.tanggal || '-').replace(/"/g, '""')}"`,
+                    `"${(item.detail || '-').replace(/"/g, '""')}"`,
+                    item.amount || 0
+                ];
+                csv += row.join(',') + '\n';
+            });
+
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2875,6 +3486,8 @@ Nominal: 1.000.000`;
                 localStorage.setItem('pp_alasady_raw_text', document.getElementById('raw-input').value);
                 localStorage.setItem('pp_alasady_donatur_data', JSON.stringify(donaturData));
                 localStorage.setItem('pp_alasady_donatur_raw', document.getElementById('donatur-raw-input').value);
+                localStorage.setItem('pp_alasady_pengeluaran_data', JSON.stringify(pengeluaranData));
+                localStorage.setItem('pp_alasady_pengeluaran_raw', document.getElementById('pengeluaran-raw-input').value);
             } catch (e) {}
             if (typeof window.syncDataToCloud === 'function') {
                 window.syncDataToCloud();
@@ -2913,16 +3526,32 @@ Nominal: 1.000.000`;
             return text.trim();
         }
 
+        function generatePengeluaranWAText() {
+            let text = '';
+            pengeluaranData.forEach((item, idx) => {
+                text += `${idx + 1}. Item : ${item.item}\n`;
+                text += `   Kategori : ${item.kategori}\n`;
+                text += `   Tanggal  : ${item.tanggal || '-'}\n`;
+                text += `   Rincian  : ${item.detail || '-'}\n`;
+                text += `   Biaya    : Rp ${(item.amount || 0).toLocaleString('id-ID')}\n\n`;
+            });
+            return text.trim();
+        }
+
         function generateFullWhatsAppText() {
             const paidCount = rekapData.filter(d => d.isPaid).length;
             const unpaidCount = rekapData.length - paidCount;
             const santriNominal = rekapData.filter(d => d.isPaid).reduce((s, i) => s + (i.amount || 0), 0);
             const donaturNominal = donaturData.reduce((s, i) => s + (i.amount || 0), 0);
-            const grandTotal = santriNominal + donaturNominal;
+            const totalMasuk = santriNominal + donaturNominal;
+            const pengeluaranNominal = pengeluaranData.reduce((s, i) => s + (i.amount || 0), 0);
+            const sisaSaldo = totalMasuk - pengeluaranNominal;
 
-            let text = `*( REKAP IYURAN & SUMBANGAN HAFLAH PP AL-AS'ADY )*\n`;
+            let text = `*( REKAP KEUANGAN HAFLAH PP AL-AS'ADY )*\n`;
             text += `Santri Lunas: ${paidCount}/${rekapData.length} | Belum: ${unpaidCount}\n`;
-            text += `Total Dana Terkumpul: *Rp ${grandTotal.toLocaleString('id-ID')}*\n`;
+            text += `Total Pemasukan : *Rp ${totalMasuk.toLocaleString('id-ID')}*\n`;
+            text += `Total Pengeluaran: *Rp ${pengeluaranNominal.toLocaleString('id-ID')}*\n`;
+            text += `Sisa Saldo Akhir : *Rp ${sisaSaldo.toLocaleString('id-ID')}*\n`;
             text += `==============================\n\n`;
 
             if (rekapData.length > 0) {
@@ -2935,10 +3564,17 @@ Nominal: 1.000.000`;
                 text += generateDonaturWAText() + `\n\n`;
             }
 
+            if (pengeluaranData.length > 0) {
+                text += `🧾 *C. DETAIL PENGELUARAN HAFLAH*\n\n`;
+                text += generatePengeluaranWAText() + `\n\n`;
+            }
+
             text += `==============================\n`;
             text += `• Total Iyuran Santri : Rp ${santriNominal.toLocaleString('id-ID')}\n`;
             text += `• Total Alumni/Donatur: Rp ${donaturNominal.toLocaleString('id-ID')}\n`;
-            text += `• *GRAND TOTAL* : *Rp ${grandTotal.toLocaleString('id-ID')}*`;
+            text += `• Total Pemasukan     : Rp ${totalMasuk.toLocaleString('id-ID')}\n`;
+            text += `• Total Pengeluaran   : Rp ${pengeluaranNominal.toLocaleString('id-ID')}\n`;
+            text += `• *SISA SALDO AKHIR*  : *Rp ${sisaSaldo.toLocaleString('id-ID')}*`;
 
             return text.trim();
         }
@@ -2951,8 +3587,12 @@ Nominal: 1.000.000`;
             document.getElementById('donatur-raw-input').value = generateDonaturWAText();
         }
 
+        function syncPengeluaranBackToTextarea() {
+            document.getElementById('pengeluaran-raw-input').value = generatePengeluaranWAText();
+        }
+
         function copyFormattedWA() {
-            if (rekapData.length === 0 && donaturData.length === 0) {
+            if (rekapData.length === 0 && donaturData.length === 0 && pengeluaranData.length === 0) {
                 showToast('Belum ada data untuk disalin!');
                 return;
             }
@@ -2965,14 +3605,16 @@ Nominal: 1.000.000`;
             document.body.removeChild(tempArea);
 
             playBubbleSuccessSound();
-            showToast('Seluruh rekap (Per Kelas + Alumni/Donatur) disalin untuk WA!');
+            showToast('Seluruh rekap (Santri + Donatur + Pengeluaran) disalin untuk WA!');
         }
 
         function loadSampleData() {
             document.getElementById('raw-input').value = SAMPLE_TEXT;
             document.getElementById('donatur-raw-input').value = SAMPLE_DONATUR_TEXT;
+            document.getElementById('pengeluaran-raw-input').value = SAMPLE_PENGELUARAN_TEXT;
             processSmartText(false);
-            processDonaturSmartText(true);
+            processDonaturSmartText(false);
+            processPengeluaranSmartText(true);
         }
 
         function clearInput() {
@@ -2991,6 +3633,14 @@ Nominal: 1.000.000`;
             lucide.createIcons();
         }
 
+        function clearPengeluaranInput() {
+            pendingClearTarget = 'pengeluaran';
+            document.getElementById('clear-modal-title').textContent = 'Konfirmasi Bersihkan Teks Pengeluaran';
+            document.getElementById('clear-modal-desc').textContent = 'Pilih tindakan untuk kotak teks pengeluaran:';
+            document.getElementById('clear-confirm-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
         function closeClearModal() {
             pendingClearTarget = null;
             document.getElementById('clear-confirm-modal').classList.add('hidden');
@@ -3005,6 +3655,10 @@ Nominal: 1.000.000`;
                 document.getElementById('donatur-raw-input').value = '';
                 try { localStorage.setItem('pp_alasady_donatur_raw', ''); } catch (e) {}
                 showToast('Kotak teks donatur dikosongkan (Data tabel tetap aman)');
+            } else if (pendingClearTarget === 'pengeluaran') {
+                document.getElementById('pengeluaran-raw-input').value = '';
+                try { localStorage.setItem('pp_alasady_pengeluaran_raw', ''); } catch (e) {}
+                showToast('Kotak teks pengeluaran dikosongkan (Data tabel tetap aman)');
             }
             closeClearModal();
         }
@@ -3031,6 +3685,16 @@ Nominal: 1.000.000`;
                 updateStats();
                 renderDonaturTable();
                 showToast('Teks & tabel donatur direset (Klik Undo untuk membatalkan)');
+            } else if (pendingClearTarget === 'pengeluaran') {
+                document.getElementById('pengeluaran-raw-input').value = '';
+                pengeluaranData = [];
+                if (typeof window.clearAllCloudCollection === 'function') {
+                    await window.clearAllCloudCollection('pengeluaran_rekap');
+                }
+                saveToLocalStorage();
+                updateStats();
+                renderPengeluaranTable();
+                showToast('Teks & tabel pengeluaran direset (Klik Undo untuk membatalkan)');
             }
             closeClearModal();
         }
@@ -3117,9 +3781,27 @@ Nominal: 1.000.000`;
                 donaturData = [];
             }
 
+            // Muat data detail pengeluaran tersimpan dari LocalStorage
+            try {
+                const savedPengeluaranData = localStorage.getItem('pp_alasady_pengeluaran_data');
+                document.getElementById('pengeluaran-raw-input').value = '';
+                const defaultDateEl = document.getElementById('add-keluar-tanggal');
+                if (defaultDateEl) defaultDateEl.value = new Date().toISOString().slice(0, 10);
+
+                if (savedPengeluaranData !== null) {
+                    pengeluaranData = JSON.parse(savedPengeluaranData);
+                } else {
+                    pengeluaranData = [];
+                    saveToLocalStorage();
+                }
+            } catch (e) {
+                pengeluaranData = [];
+            }
+
             updateStats();
             renderTable();
             renderDonaturTable();
+            renderPengeluaranTable();
             startAmbientLogoBurst();
         });
     </script>

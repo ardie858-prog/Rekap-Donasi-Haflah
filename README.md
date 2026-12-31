@@ -1,30 +1,37 @@
-# 💧 Rekap Otomatis Iyuran & Donasi Haflah — PP AL-AS'ADY
+# 💧 Rekap Otomatis Iyuran, Donasi & Pengeluaran Haflah — PP AL-AS'ADY
 
-Aplikasi web berbasis **Smart Text Parser** dengan antarmuka **Liquid Glass 3D**, animasi partikel air interaktif, serta efek suara tetesan air untuk memudahkan panitia **Haflah Pondok Pesantren AL-AS'ADY** (Planggiran, Blega, Bangkalan) dalam merekap data pembayaran santri per kelas maupun sumbangan alumni & donatur luar.
+Aplikasi web berbasis **Smart Text Parser** dengan antarmuka **Liquid Glass 3D**, animasi partikel air interaktif, serta sinkronisasi **Cloud Database (Firebase Firestore)** untuk memudahkan panitia **Haflah Pondok Pesantren AL-AS'ADY** dalam merekap pembayaran santri per kelas, sumbangan alumni & donatur luar, serta rincian pengeluaran acara secara bersamaan antar perangkat (Android & iPhone).
+
+---
+
+## 🔥 Aktivasi Database Cloud (Agar Semua HP Panitia Sinkron Otomatis)
+
+Aplikasi ini terhubung langsung ke proyek Firebase **`rekap-haflah-alasady`**. Agar status berubah dari *PERLU ATURAN FIRESTORE* menjadi **DATABASE AKTIF • SINKRON INSTAN** (hijau), publikasikan aturan berikut di [Firebase Console](https://console.firebase.google.com/):
+
+1. Buka proyek **rekap-haflah-alasady** → **Build** → **Firestore Database** → tab **Rules**.
+2. Ganti isi aturan dengan kode berikut lalu klik **Publish**:
+   ```javascript
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /artifacts/{appId}/public/data/{document=**} {
+         allow read, write: if true;
+       }
+     }
+   }
+   ```
+3. Kembali ke aplikasi dan klik tombol **Sync DB** (atau klik badge status di atas judul). Seluruh data lokal akan otomatis tersinkron ke server.
 
 ---
 
 ## ✨ Fitur Utama
 
 1. **Smart Text Parser (Otomatis dari WhatsApp)**
-   - Cukup salin-tempel daftar dari grup WhatsApp (meskipun format penulisan tidak seragam seperti `1nama:salman`, `2 nama :`, dll.), sistem otomatis merapikan huruf kapital, kelas, nama orang tua, alamat, serta nominal pembayaran.
-   - Mendukung pengelompokan otomatis per kelas (**Sanawiyah 1, 2, 3**, Kelas 1–6, Aliyah, dll.).
+   - Cukup salin-tempel daftar dari grup WhatsApp, sistem otomatis merapikan huruf kapital, kelas, nama orang tua, alamat, serta nominal pembayaran (default otomatis **Rp 70.000**).
 2. **Menu Sumbangan Alumni & Donatur Luar**
-   - Pencatatan terpisah untuk sumbangan dari **Alumni** maupun **Donatur Luar**, yang otomatis digabungkan dalam perhitungan total keseluruhan dana (*Grand Total*).
-3. **Cetak Laporan Resmi / Simpan PDF & Salin WA**
-   - **Cetak / PDF**: Mengubah tampilan secara otomatis menjadi Kop Surat Resmi Panitia Haflah PP AL-AS'ADY lengkap dengan ringkasan saldo dan kolom tanda tangan Ketua & Bendahara.
-   - **Salin WA**: Menyalin seluruh rekapitulasi santri per kelas dan daftar donatur ke format pesan WhatsApp yang rapi.
-4. **Logo Pondok Adaptif & Aura Partikel**
-   - Mendukung unggah logo pondok secara langsung (tersimpan otomatis di browser) atau meletakkan file `logo-pp.png` di dalam repositori GitHub. Warna bingkai dan semburan partikel di sekitar logo otomatis menyesuaikan warna dominan logo.
-5. **Keamanan Data & Navigasi Cepat**
-   - **Auto-Save (`localStorage`)**, **Undo / Redo**, **Backup & Import (`.json`)**, **Ekspor Excel (`.csv`)**, serta konfirmasi geser (*Swipe Actions*) di ponsel agar data tidak terhapus atau berubah secara tidak sengaja.
-
----
-
-## 🚀 Cara Mengaktifkan di GitHub Pages
-
-1. Buat repositori baru di GitHub (misalnya: `rekap-haflah-alasady`).
-2. Unggah file **`index.html`** dan **`README.md`** (opsional: tambahkan file gambar logo dengan nama **`logo-pp.png`** dan file kosong **`.nojekyll`**).
-3. Masuk ke menu **Settings** → **Pages** pada repositori GitHub Anda.
-4. Pada bagian **Build and deployment** → **Branch**, pilih `main` dan folder `/ (root)`, lalu klik **Save**.
-5. Tunggu 1–2 menit hingga tautan website aktif dan siap dibagikan ke seluruh panitia.
+   - Pencatatan terpisah untuk sumbangan dari **Alumni** maupun **Donatur Luar** dengan tombol edit cepat pada setiap baris.
+3. **Menu Detail Pengeluaran Lengkap**
+   - Mencatat keperluan/item, bidang/kategori, tanggal, detail nota/PJ, serta total biaya yang otomatis memotong **Sisa Saldo Akhir**.
+4. **Cetak Laporan Resmi / Simpan PDF & Salin WA**
+   - **Cetak / PDF**: Mengubah tampilan menjadi Kop Surat Resmi Panitia Haflah PP AL-AS'ADY lengkap dengan tabel Santri, Donatur, Pengeluaran, ringkasan Sisa Saldo Akhir, dan kolom tanda tangan.
+   - **Salin WA**: Menyalin seluruh rekapitulasi ke format pesan WhatsApp yang rapi.
