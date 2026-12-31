@@ -484,7 +484,7 @@
             </div>
             <div class="text-xs text-sky-200 px-3 hidden lg:block">
                 <i data-lucide="info" class="w-3.5 h-3.5 inline mr-1 text-sky-300"></i>
-                Semua pemasukan santri, donatur, dan detail pengeluaran otomatis direkap menjadi <b>Sisa Saldo</b>.
+                Semua pemasukan santri, donatur (uang/barang), dan pengeluaran otomatis direkap menjadi <b>Sisa Saldo</b>.
             </div>
         </nav>
 
@@ -647,7 +647,7 @@
         </div>
 
         <!-- ==========================================================
-             VIEW 2: MENU SUMBANGAN ALUMNI & DONATUR LUAR
+             VIEW 2: MENU SUMBANGAN ALUMNI & DONATUR LUAR (UANG & BARANG)
              (Tetap ikut tercetak saat window.print dipanggil!)
              ========================================================== -->
         <div id="view-donatur" class="hidden print:block print-section-break grid grid-cols-1 lg:grid-cols-12 gap-8 mt-2">
@@ -668,12 +668,12 @@
                     </div>
 
                     <p class="text-xs text-sky-200/90 mb-3 leading-relaxed">
-                        Tempel teks donasi dari WA (contoh: <b>Nama: H. Fauzi</b>, <b>Kategori: Alumni</b> / <b>Donatur Luar</b>, <b>Alamat: Bangkalan</b>, <b>Nominal: 500.000</b>) atau tambah satu per satu.
+                        Bisa input <b>Donasi Uang</b> (contoh: <b>Nominal: 500.000</b>) atau <b>Donasi Barang</b> (contoh: <b>Donasi: Sound System</b>, <b>Terop</b>, <b>Kursi</b>, <b>Panggung</b>, <b>Lighting</b>, <b>Camera</b>, dll).
                     </p>
 
                     <textarea id="donatur-raw-input" rows="8" 
                         class="w-full rounded-2xl bg-sky-950/50 border border-sky-300/30 p-4 text-sm text-sky-50 placeholder-sky-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition resize-none font-mono leading-relaxed"
-                        placeholder="1. Nama: Ust. H. Ahmad&#10;Kategori: Alumni&#10;Alamat: Surabaya&#10;Nominal: 500000"></textarea>
+                        placeholder="1. Nama: Ust. H. Ahmad&#10;Kategori: Alumni&#10;Alamat: Surabaya&#10;Nominal: 500000&#10;&#10;2. Nama: Abah Saor&#10;Kategori: Alumni&#10;Alamat: Bringin Kr. Nagkah&#10;Donasi: Sound & Terop"></textarea>
 
                     <button onclick="processDonaturSmartText(true)" class="btn-water-3d w-full mt-4 py-3.5 px-6 rounded-2xl font-bold text-white text-sm flex items-center justify-center gap-2 cursor-pointer">
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -692,7 +692,7 @@
                             </div>
                             <div>
                                 <h2 class="text-lg font-bold text-white">Daftar Sumbangan Alumni & Donatur</h2>
-                                <p class="text-xs text-sky-200">Otomatis digabungkan saat Cetak & Salin WA</p>
+                                <p class="text-xs text-sky-200">Mendukung Donasi Uang & Donasi Barang (Sound, Terop, Kursi, dll)</p>
                             </div>
                         </div>
 
@@ -713,10 +713,10 @@
                             <thead>
                                 <tr class="border-b border-sky-300/20 bg-sky-900/40 text-[9px] sm:text-xs uppercase tracking-tighter sm:tracking-wider text-sky-200">
                                     <th class="py-2 px-0.5 sm:py-3.5 sm:px-3 font-bold w-[7%] sm:w-10 text-center">No</th>
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[29%] sm:w-auto">Donatur</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[27%] sm:w-auto">Donatur</th>
                                     <th class="hidden sm:table-cell py-3.5 px-3 font-bold">Kategori</th>
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[23%] sm:w-auto">Alamat</th>
-                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold text-right w-[27%] sm:w-auto">Nominal</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold w-[22%] sm:w-auto">Alamat</th>
+                                    <th class="py-2 px-1 sm:py-3.5 sm:px-3 font-bold text-right w-[30%] sm:w-auto">Nominal / Barang</th>
                                     <th class="no-print py-2 px-0.5 sm:py-3.5 sm:px-2 font-bold text-center w-[14%] sm:w-20">Aksi</th>
                                 </tr>
                             </thead>
@@ -726,18 +726,58 @@
                         </table>
                     </div>
 
-                    <!-- Form Tambah Cepat Donatur -->
-                    <div class="no-print mt-4 pt-4 border-t border-sky-300/20 grid grid-cols-1 sm:grid-cols-12 gap-2">
-                        <input type="text" id="add-donatur-nama" placeholder="Nama donatur..." class="sm:col-span-3 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
-                        <select id="add-donatur-kategori" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-sky-950/70 border border-sky-300/25 text-xs text-white focus:outline-none">
-                            <option value="Alumni">Alumni</option>
-                            <option value="Donatur Luar">Donatur Luar</option>
-                        </select>
-                        <input type="text" id="add-donatur-alamat" placeholder="Alamat / Ket..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
-                        <input type="number" id="add-donatur-nominal" placeholder="Nominal (Rp)" step="10000" class="sm:col-span-2 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
-                        <button onclick="addManualDonatur()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/50 border border-emerald-300/40 text-xs font-bold text-white flex items-center justify-center gap-1 transition cursor-pointer">
-                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
-                        </button>
+                    <!-- Form Tambah Cepat Donatur (Uang atau Donasi Barang) -->
+                    <div class="no-print mt-4 pt-4 border-t border-sky-300/20 space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="add-donatur-nama" placeholder="Nama donatur..." class="sm:col-span-4 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                            <select id="add-donatur-kategori" class="sm:col-span-4 px-2.5 py-2 rounded-xl bg-sky-950/70 border border-sky-300/25 text-xs text-white focus:outline-none">
+                                <option value="Alumni">Alumni</option>
+                                <option value="Donatur Luar">Donatur Luar</option>
+                            </select>
+                            <input type="text" id="add-donatur-alamat" placeholder="Alamat / Ket..." class="sm:col-span-4 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        </div>
+
+                        <!-- Pilihan Mode Donasi: Uang vs Donasi Barang -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                            <select id="add-donatur-type" onchange="toggleAddDonaturType()" class="sm:col-span-4 px-2.5 py-2 rounded-xl bg-sky-900/80 border border-emerald-300/35 text-xs font-bold text-emerald-200 focus:outline-none">
+                                <option value="UANG">💰 Donasi Uang (Rp)</option>
+                                <option value="BARANG">📦 Donasi Barang / Jasa</option>
+                            </select>
+
+                            <!-- Input Nominal Uang -->
+                            <div id="add-donatur-uang-wrap" class="sm:col-span-6">
+                                <input type="number" id="add-donatur-nominal" placeholder="Nominal Uang (Rp)" step="10000" class="w-full px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                            </div>
+
+                            <!-- Pilihan Donasi Barang (Sound, Terop, Kursi, Panggung, Lighting, Camera, dll) -->
+                            <div id="add-donatur-barang-wrap" class="hidden sm:col-span-6 space-y-1.5">
+                                <select id="add-donatur-barang-select" onchange="handleAddDonaturBarangSelect()" class="w-full px-2.5 py-2 rounded-xl bg-sky-950/70 border border-amber-300/40 text-xs font-semibold text-amber-200 focus:outline-none">
+                                    <option value="Sound System">🔊 Sound System</option>
+                                    <option value="Terop / Tenda">⛺ Terop / Tenda</option>
+                                    <option value="Kursi Tamu">🪑 Kursi Tamu</option>
+                                    <option value="Panggung">🎪 Panggung</option>
+                                    <option value="Lighting">💡 Lighting / Lampu</option>
+                                    <option value="Camera / Dokumentasi">📷 Camera / Dokumentasi</option>
+                                    <option value="LAINNYA">✏️ Lainnya (Ketik manual...)</option>
+                                </select>
+                                <input type="text" id="add-donatur-barang-custom" placeholder="Tulis nama/jumlah barang (misal: 2 Terop + 100 Kursi)..." class="hidden w-full px-3 py-2 rounded-xl bg-sky-950/60 border border-amber-300/35 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                            </div>
+
+                            <button onclick="addManualDonatur()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/50 border border-emerald-300/40 text-xs font-bold text-white flex items-center justify-center gap-1 transition cursor-pointer">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                            </button>
+                        </div>
+
+                        <!-- Tombol Cepat Pilih Barang (1 Klik) -->
+                        <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            <span class="text-[10px] text-sky-300 font-semibold">Pilih Cepat Barang:</span>
+                            <button type="button" onclick="quickPickDonaturBarang('Sound System')" class="px-2 py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-200 cursor-pointer">Sound</button>
+                            <button type="button" onclick="quickPickDonaturBarang('Terop / Tenda')" class="px-2 py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-200 cursor-pointer">Terop</button>
+                            <button type="button" onclick="quickPickDonaturBarang('Kursi Tamu')" class="px-2 py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-200 cursor-pointer">Kursi</button>
+                            <button type="button" onclick="quickPickDonaturBarang('Panggung')" class="px-2 py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-200 cursor-pointer">Panggung</button>
+                            <button type="button" onclick="quickPickDonaturBarang('Lighting')" class="px-2 py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-200 cursor-pointer">Lighting</button>
+                            <button type="button" onclick="quickPickDonaturBarang('Camera / Dokumentasi')" class="px-2 py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-200 cursor-pointer">Camera</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -958,7 +998,7 @@
                 <button onclick="submitBottomSheetSantri()" class="btn-water-3d w-full py-3 rounded-xl font-bold text-sm text-white cursor-pointer">Simpan Data Santri</button>
             </div>
 
-            <!-- Form Donatur -->
+            <!-- Form Donatur (Uang & Donasi Barang) -->
             <div id="bs-form-donatur" class="space-y-3 hidden">
                 <div class="grid grid-cols-2 gap-2.5">
                     <input type="text" id="bs-don-nama" placeholder="Nama Alumni / Donatur *" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
@@ -969,7 +1009,25 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <input type="text" id="bs-don-alamat" placeholder="Alamat / Angkatan" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
-                    <input type="number" id="bs-don-nominal" placeholder="Nominal (Rp)" step="10000" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <select id="bs-don-type" onchange="toggleBsDonaturType()" class="px-3.5 py-2.5 rounded-xl bg-sky-900/80 border border-emerald-300/35 text-xs font-bold text-emerald-200 focus:outline-none">
+                        <option value="UANG">💰 Donasi Uang (Rp)</option>
+                        <option value="BARANG">📦 Donasi Barang</option>
+                    </select>
+                </div>
+                <div id="bs-don-uang-wrap">
+                    <input type="number" id="bs-don-nominal" placeholder="Nominal Uang (Rp)" step="10000" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                </div>
+                <div id="bs-don-barang-wrap" class="hidden space-y-2">
+                    <select id="bs-don-barang-select" onchange="handleBsDonaturBarangSelect()" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-950/80 border border-amber-300/40 text-xs font-semibold text-amber-200 focus:outline-none">
+                        <option value="Sound System">🔊 Sound System</option>
+                        <option value="Terop / Tenda">⛺ Terop / Tenda</option>
+                        <option value="Kursi Tamu">🪑 Kursi Tamu</option>
+                        <option value="Panggung">🎪 Panggung</option>
+                        <option value="Lighting">💡 Lighting / Lampu</option>
+                        <option value="Camera / Dokumentasi">📷 Camera / Dokumentasi</option>
+                        <option value="LAINNYA">✏️ Lainnya (Ketik manual...)</option>
+                    </select>
+                    <input type="text" id="bs-don-barang-custom" placeholder="Tulis detail barang (misal: 2 Terop + 100 Kursi)..." class="hidden w-full px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-amber-300/35 text-xs text-white placeholder-sky-300/50 focus:outline-none">
                 </div>
                 <button onclick="submitBottomSheetDonatur()" class="btn-water-3d w-full py-3 rounded-xl font-bold text-sm text-white cursor-pointer">Simpan Sumbangan</button>
             </div>
@@ -1137,7 +1195,7 @@
     </div>
 
     <!-- ==========================================================
-         MODAL EDIT DATA ALUMNI & DONATUR (LIQUID GLASS)
+         MODAL EDIT DATA ALUMNI & DONATUR (UANG & DONASI BARANG)
          ========================================================== -->
     <div id="edit-donatur-modal" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div onclick="closeEditDonaturModal()" class="bottom-sheet-backdrop absolute inset-0"></div>
@@ -1164,9 +1222,29 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-sky-200 mb-1">Nominal Sumbangan (Rp)</label>
-                        <input type="number" id="edit-donatur-amount" step="10000" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-900/60 border border-sky-300/30 text-xs font-bold text-emerald-300 focus:outline-none">
+                        <label class="block text-[11px] font-semibold text-sky-200 mb-1">Jenis Sumbangan</label>
+                        <select id="edit-donatur-type" onchange="toggleEditDonaturType()" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-900/80 border border-emerald-300/35 text-xs font-bold text-emerald-200 focus:outline-none">
+                            <option value="UANG">💰 Donasi Uang</option>
+                            <option value="BARANG">📦 Donasi Barang</option>
+                        </select>
                     </div>
+                </div>
+                <div id="edit-donatur-uang-wrap">
+                    <label class="block text-[11px] font-semibold text-sky-200 mb-1">Nominal Sumbangan Uang (Rp)</label>
+                    <input type="number" id="edit-donatur-amount" step="10000" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-900/60 border border-sky-300/30 text-xs font-bold text-emerald-300 focus:outline-none">
+                </div>
+                <div id="edit-donatur-barang-wrap" class="hidden space-y-2">
+                    <label class="block text-[11px] font-semibold text-amber-200 mb-1">Jenis Donasi Barang / Jasa</label>
+                    <select id="edit-donatur-barang-select" onchange="handleEditDonaturBarangSelect()" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-900/80 border border-amber-300/40 text-xs font-semibold text-amber-200 focus:outline-none">
+                        <option value="Sound System">🔊 Sound System</option>
+                        <option value="Terop / Tenda">⛺ Terop / Tenda</option>
+                        <option value="Kursi Tamu">🪑 Kursi Tamu</option>
+                        <option value="Panggung">🎪 Panggung</option>
+                        <option value="Lighting">💡 Lighting / Lampu</option>
+                        <option value="Camera / Dokumentasi">📷 Camera / Dokumentasi</option>
+                        <option value="LAINNYA">✏️ Lainnya (Ketik manual...)</option>
+                    </select>
+                    <input type="text" id="edit-donatur-barang-custom" placeholder="Tulis detail barang (misal: 2 Terop + 100 Kursi)..." class="hidden w-full px-3.5 py-2.5 rounded-xl bg-sky-900/60 border border-amber-300/35 text-xs text-white focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-sky-200 mb-1">Alamat / Angkatan</label>
@@ -1206,7 +1284,7 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-[11px] font-semibold text-sky-200 mb-1">Bidang / Kategori</label>
-                        <select id="edit-keluar-kategori" class="w-full px-3 py-2.5 rounded-xl bg-sky-900/80 border border-sky-300/30 text-xs font-bold text-white focus:outline-none">
+                        <select id="edit-keluar-kategori" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-900/80 border border-sky-300/30 text-xs font-bold text-white focus:outline-none">
                             <option value="Konsumsi">Konsumsi</option>
                             <option value="Dekorasi & Panggung">Dekorasi & Panggung</option>
                             <option value="Sound & Listrik">Sound & Listrik</option>
@@ -1218,7 +1296,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-sky-200 mb-1">Tanggal Transaksi</label>
-                        <input type="date" id="edit-keluar-tanggal" class="w-full px-3 py-2.5 rounded-xl bg-sky-900/60 border border-sky-300/30 text-xs text-white focus:outline-none">
+                        <input type="date" id="edit-keluar-tanggal" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-900/60 border border-sky-300/30 text-xs text-white focus:outline-none">
                     </div>
                 </div>
                 <div>
@@ -1483,6 +1561,7 @@ service cloud.firestore {
                                     kategori: { stringValue: String(item.kategori || 'Donatur Luar') },
                                     alamat: { stringValue: String(item.alamat || '-') },
                                     amount: { integerValue: String(Math.round(Number(item.amount) || 0)) },
+                                    barang: { stringValue: String(item.barang || '') },
                                     createdAt: { integerValue: String(Math.round(Number(item.createdAt) || baseTime)) }
                                 }
                             }
@@ -1594,7 +1673,6 @@ service cloud.firestore {
                 }
             };
 
-            // Mulai koneksi instan segera tanpa menunggu download SDK eksternal
             window.addEventListener('DOMContentLoaded', () => {
                 pullFromCloudFast(true);
                 if (pollTimer) clearInterval(pollTimer);
@@ -1629,6 +1707,15 @@ service cloud.firestore {
         const DEFAULT_NOMINAL_SANTRI = 70000;
         let undoStack = [];
         let redoStack = [];
+
+        const PRESET_DONASI_BARANG = [
+            'Sound System',
+            'Terop / Tenda',
+            'Kursi Tamu',
+            'Panggung',
+            'Lighting',
+            'Camera / Dokumentasi'
+        ];
 
         // Daftar Kelas Standar Pondok agar selalu muncul lengkap di menu pilihan
         const DEFAULT_KELAS_LIST = [
@@ -1674,10 +1761,10 @@ Kategori: Alumni
 Alamat: Bangkalan (Angkatan 2015)
 Nominal: 500.000
 
-2. Nama: Keluarga Besar H. Sulaiman
-Kategori: Donatur Luar
-Alamat: Surabaya
-Nominal: 1.000.000`;
+2. Nama: Abah Saor
+Kategori: Alumni
+Alamat: Bringin Kr. Nagkah
+Donasi: Sound System & Terop`;
 
         const SAMPLE_PENGELUARAN_TEXT = `1. Item: Sewa Terop, Panggung & Kursi Tamu
 Kategori: Dekorasi & Panggung
@@ -2073,6 +2160,92 @@ Nominal: 2450000`;
         }
 
         // ==========================================
+        // KONTROL PILIHAN DONASI UANG vs DONASI BARANG
+        // ==========================================
+        function toggleAddDonaturType() {
+            const mode = document.getElementById('add-donatur-type').value;
+            const uangWrap = document.getElementById('add-donatur-uang-wrap');
+            const barangWrap = document.getElementById('add-donatur-barang-wrap');
+            if (mode === 'BARANG') {
+                uangWrap.classList.add('hidden');
+                barangWrap.classList.remove('hidden');
+            } else {
+                barangWrap.classList.add('hidden');
+                uangWrap.classList.remove('hidden');
+            }
+        }
+
+        function handleAddDonaturBarangSelect() {
+            const sel = document.getElementById('add-donatur-barang-select').value;
+            const customInput = document.getElementById('add-donatur-barang-custom');
+            if (sel === 'LAINNYA') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
+        function quickPickDonaturBarang(barangLabel) {
+            const typeEl = document.getElementById('add-donatur-type');
+            const selEl = document.getElementById('add-donatur-barang-select');
+            const customEl = document.getElementById('add-donatur-barang-custom');
+            typeEl.value = 'BARANG';
+            toggleAddDonaturType();
+            selEl.value = barangLabel;
+            customEl.classList.add('hidden');
+            showToast(`Mode Donasi Barang dipilih: ${barangLabel}`);
+        }
+
+        function toggleBsDonaturType() {
+            const mode = document.getElementById('bs-don-type').value;
+            const uangWrap = document.getElementById('bs-don-uang-wrap');
+            const barangWrap = document.getElementById('bs-don-barang-wrap');
+            if (mode === 'BARANG') {
+                uangWrap.classList.add('hidden');
+                barangWrap.classList.remove('hidden');
+            } else {
+                barangWrap.classList.add('hidden');
+                uangWrap.classList.remove('hidden');
+            }
+        }
+
+        function handleBsDonaturBarangSelect() {
+            const sel = document.getElementById('bs-don-barang-select').value;
+            const customInput = document.getElementById('bs-don-barang-custom');
+            if (sel === 'LAINNYA') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
+        function toggleEditDonaturType() {
+            const mode = document.getElementById('edit-donatur-type').value;
+            const uangWrap = document.getElementById('edit-donatur-uang-wrap');
+            const barangWrap = document.getElementById('edit-donatur-barang-wrap');
+            if (mode === 'BARANG') {
+                uangWrap.classList.add('hidden');
+                barangWrap.classList.remove('hidden');
+            } else {
+                barangWrap.classList.add('hidden');
+                uangWrap.classList.remove('hidden');
+            }
+        }
+
+        function handleEditDonaturBarangSelect() {
+            const sel = document.getElementById('edit-donatur-barang-select').value;
+            const customInput = document.getElementById('edit-donatur-barang-custom');
+            if (sel === 'LAINNYA') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
         // MOBILE UI: SPEED DIAL & BOTTOM SHEET
         // ==========================================
         function toggleSpeedDial(forceState) {
@@ -2169,18 +2342,39 @@ Nominal: 2450000`;
                 showToast('Nama alumni/donatur wajib diisi!');
                 return;
             }
+            const mode = document.getElementById('bs-don-type').value;
+            let amount = 0;
+            let barang = '';
+
+            if (mode === 'BARANG') {
+                const sel = document.getElementById('bs-don-barang-select').value;
+                if (sel === 'LAINNYA') {
+                    barang = smartCapitalize(document.getElementById('bs-don-barang-custom').value.trim());
+                    if (!barang) {
+                        showToast('Tuliskan nama barang donasi terlebih dahulu!');
+                        return;
+                    }
+                } else {
+                    barang = sel;
+                }
+            } else {
+                amount = parseInt(document.getElementById('bs-don-nominal').value, 10) || 0;
+            }
+
             pushHistoryState();
             donaturData.push({
                 id: Date.now() + Math.random(),
                 nama: smartCapitalize(nama),
                 kategori: document.getElementById('bs-don-kat').value,
                 alamat: smartCapitalize(document.getElementById('bs-don-alamat').value || '-'),
-                amount: parseInt(document.getElementById('bs-don-nominal').value, 10) || 0
+                amount,
+                barang
             });
 
             document.getElementById('bs-don-nama').value = '';
             document.getElementById('bs-don-alamat').value = '';
             document.getElementById('bs-don-nominal').value = '';
+            document.getElementById('bs-don-barang-custom').value = '';
             closeBottomSheet();
             switchTab('donatur');
             syncDonaturBackToTextarea();
@@ -2188,7 +2382,7 @@ Nominal: 2450000`;
             updateStats();
             renderDonaturTable();
             playBubbleSuccessSound();
-            showToast('Sumbangan donatur berhasil ditambahkan!');
+            showToast(barang ? `Donasi barang (${barang}) ditambahkan!` : 'Sumbangan donatur berhasil ditambahkan!');
         }
 
         function submitBottomSheetPengeluaran() {
@@ -2389,7 +2583,8 @@ Nominal: 2450000`;
                         nama: smartCapitalize(namaMatch[1] || 'Hamba Allah'),
                         kategori: 'Donatur Luar',
                         alamat: '-',
-                        amount: 0
+                        amount: 0,
+                        barang: ''
                     };
                     return;
                 }
@@ -2406,15 +2601,27 @@ Nominal: 2450000`;
                     return;
                 }
 
+                const barangMatch = trimmed.match(/^(?:barang|donasi\s*barang|perlengkapan|alat)\s*:\s*(.*)$/i);
+                if (barangMatch && current) {
+                    current.barang = smartCapitalize(barangMatch[1].trim());
+                    return;
+                }
+
                 const nomMatch = trimmed.match(/^(?:nominal|sumbangan|donasi|bayar|jumlah)\s*:\s*(.*)$/i);
                 if (nomMatch && current) {
-                    const cleaned = nomMatch[1].replace(/\./g, '');
-                    const num = cleaned.match(/(\d+)/);
-                    if (num) {
+                    const rawVal = nomMatch[1].trim();
+                    const cleaned = rawVal.replace(/\./g, '');
+                    const num = cleaned.match(/^[^\d]*(\d+)/);
+                    // Jika tidak diawali angka atau mengandung kata barang (sound, terop, kursi, panggung, lighting, camera)
+                    if (!num || /sound|terop|tenda|kursi|panggung|lighting|lampu|camera|kamera|genset|konsumsi/i.test(rawVal)) {
+                        current.barang = smartCapitalize(rawVal);
+                        current.amount = 0;
+                    } else {
                         let val = parseInt(num[1], 10);
-                        if (/rb|ribu|k/i.test(nomMatch[1]) && val < 1000) val *= 1000;
-                        if (/jt|juta/i.test(nomMatch[1]) && val < 1000) val *= 1000000;
+                        if (/rb|ribu|k/i.test(rawVal) && val < 1000) val *= 1000;
+                        if (/jt|juta/i.test(rawVal) && val < 1000) val *= 1000000;
                         current.amount = val;
+                        current.barang = '';
                     }
                     return;
                 }
@@ -2563,6 +2770,7 @@ Nominal: 2450000`;
             const santriNominal = paidItems.reduce((sum, item) => sum + (item.amount || 0), 0);
 
             const donaturCount = donaturData.length;
+            const donaturBarangCount = donaturData.filter(d => Boolean(d.barang && d.barang.trim())).length;
             const donaturNominal = donaturData.reduce((sum, item) => sum + (item.amount || 0), 0);
             const totalPemasukan = santriNominal + donaturNominal;
 
@@ -2573,7 +2781,9 @@ Nominal: 2450000`;
             document.getElementById('stat-santri-nominal').textContent = 'Rp ' + santriNominal.toLocaleString('id-ID');
             document.getElementById('stat-unpaid').textContent = unpaid;
             document.getElementById('stat-donatur-nominal').textContent = 'Rp ' + donaturNominal.toLocaleString('id-ID');
-            document.getElementById('stat-donatur-count').textContent = `${donaturCount} Donatur`;
+            document.getElementById('stat-donatur-count').textContent = donaturBarangCount > 0
+                ? `${donaturCount} Donatur (${donaturBarangCount} Barang)`
+                : `${donaturCount} Donatur`;
             document.getElementById('stat-grand-total').textContent = 'Rp ' + sisaSaldo.toLocaleString('id-ID');
 
             const subEl = document.getElementById('stat-grand-total-sub');
@@ -2868,7 +3078,7 @@ Nominal: 2450000`;
         }
 
         // ==========================================
-        // FITUR EDIT DATA ALUMNI & DONATUR
+        // FITUR EDIT DATA ALUMNI & DONATUR (UANG & DONASI BARANG)
         // ==========================================
         function openEditDonaturModal(id) {
             const item = donaturData.find(d => String(d.id) === String(id));
@@ -2878,7 +3088,30 @@ Nominal: 2450000`;
             document.getElementById('edit-donatur-nama').value = item.nama || '';
             document.getElementById('edit-donatur-kategori').value = item.kategori || 'Alumni';
             document.getElementById('edit-donatur-alamat').value = item.alamat === '-' ? '' : (item.alamat || '');
-            document.getElementById('edit-donatur-amount').value = Number(item.amount) || 0;
+
+            const isBarang = Boolean(item.barang && item.barang.trim());
+            const typeEl = document.getElementById('edit-donatur-type');
+            const selEl = document.getElementById('edit-donatur-barang-select');
+            const customEl = document.getElementById('edit-donatur-barang-custom');
+
+            if (isBarang) {
+                typeEl.value = 'BARANG';
+                toggleEditDonaturType();
+                if (PRESET_DONASI_BARANG.includes(item.barang)) {
+                    selEl.value = item.barang;
+                    customEl.classList.add('hidden');
+                    customEl.value = '';
+                } else {
+                    selEl.value = 'LAINNYA';
+                    customEl.classList.remove('hidden');
+                    customEl.value = item.barang;
+                }
+                document.getElementById('edit-donatur-amount').value = 0;
+            } else {
+                typeEl.value = 'UANG';
+                toggleEditDonaturType();
+                document.getElementById('edit-donatur-amount').value = Number(item.amount) || 0;
+            }
 
             document.getElementById('edit-donatur-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -2900,11 +3133,31 @@ Nominal: 2450000`;
                 return;
             }
 
+            const mode = document.getElementById('edit-donatur-type').value;
+            let amount = 0;
+            let barang = '';
+
+            if (mode === 'BARANG') {
+                const sel = document.getElementById('edit-donatur-barang-select').value;
+                if (sel === 'LAINNYA') {
+                    barang = smartCapitalize(document.getElementById('edit-donatur-barang-custom').value.trim());
+                    if (!barang) {
+                        showToast('Tuliskan nama barang donasi terlebih dahulu!');
+                        return;
+                    }
+                } else {
+                    barang = sel;
+                }
+            } else {
+                amount = parseInt(document.getElementById('edit-donatur-amount').value, 10) || 0;
+            }
+
             pushHistoryState();
             item.nama = smartCapitalize(newNama);
             item.kategori = document.getElementById('edit-donatur-kategori').value;
             item.alamat = smartCapitalize(document.getElementById('edit-donatur-alamat').value || '-');
-            item.amount = parseInt(document.getElementById('edit-donatur-amount').value, 10) || 0;
+            item.amount = amount;
+            item.barang = barang;
 
             closeEditDonaturModal();
             syncDonaturBackToTextarea();
@@ -2912,7 +3165,9 @@ Nominal: 2450000`;
             updateStats();
             renderDonaturTable();
             playBubbleSuccessSound();
-            showToast(`Sumbangan ${item.nama} diperbarui (Rp ${item.amount.toLocaleString('id-ID')})!`);
+            showToast(barang
+                ? `Sumbangan ${item.nama} diperbarui (Donasi: ${barang})!`
+                : `Sumbangan ${item.nama} diperbarui (Rp ${item.amount.toLocaleString('id-ID')})!`);
         }
 
         function renderDonaturTable() {
@@ -2944,6 +3199,14 @@ Nominal: 2450000`;
                 const katBadge = isAlumni
                     ? 'bg-amber-400/20 border-amber-300/40 text-amber-200'
                     : 'bg-emerald-400/20 border-emerald-300/40 text-emerald-200';
+                const hasBarang = Boolean(item.barang && item.barang.trim());
+                const donasiBadge = hasBarang
+                    ? `<button onclick="openEditDonaturModal('${item.id}')" class="inline-flex items-center justify-end gap-1 px-2 py-1 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/40 font-extrabold text-amber-200 text-[9.5px] sm:text-xs text-right leading-tight transition cursor-pointer" title="Klik untuk edit donasi barang">
+                            <span>📦 ${escapeHtml(item.barang)}</span>
+                       </button>`
+                    : `<button onclick="openEditDonaturModal('${item.id}')" class="inline-flex items-center justify-end px-2 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-300/35 font-extrabold text-emerald-200 text-[10px] sm:text-xs whitespace-nowrap transition cursor-pointer" title="Klik untuk edit nominal sumbangan">
+                            Rp ${(item.amount || 0).toLocaleString('id-ID')}
+                       </button>`;
 
                 return `
                     <tr class="hover:bg-sky-400/10 transition">
@@ -2961,13 +3224,11 @@ Nominal: 2450000`;
                         </td>
                         <td class="py-2 px-1 sm:py-3 sm:px-3 text-sky-200 break-words align-top sm:align-middle">${escapeHtml(item.alamat)}</td>
                         <td class="py-2 px-1 sm:py-3 sm:px-3 text-right align-middle">
-                            <button onclick="openEditDonaturModal('${item.id}')" class="inline-flex items-center justify-end px-2 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-300/35 font-extrabold text-emerald-200 text-[10px] sm:text-xs whitespace-nowrap transition cursor-pointer" title="Klik untuk edit nominal sumbangan">
-                                Rp ${(item.amount || 0).toLocaleString('id-ID')}
-                            </button>
+                            ${donasiBadge}
                         </td>
                         <td class="no-print py-2 px-0.5 sm:py-3 sm:px-2 text-center align-middle">
                             <div class="inline-flex items-center justify-center gap-0.5 sm:gap-1">
-                                <button onclick="openEditDonaturModal('${item.id}')" class="p-1 sm:p-1.5 rounded-lg bg-sky-400/15 text-sky-200 hover:text-white hover:bg-sky-400/30 transition cursor-pointer" title="Edit donatur & nominal">
+                                <button onclick="openEditDonaturModal('${item.id}')" class="p-1 sm:p-1.5 rounded-lg bg-sky-400/15 text-sky-200 hover:text-white hover:bg-sky-400/30 transition cursor-pointer" title="Edit donatur & nominal/barang">
                                     <i data-lucide="pencil" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
                                 </button>
                                 <button onclick="deleteDonaturRow('${item.id}')" class="p-1 sm:p-1.5 rounded-lg bg-rose-500/15 text-rose-300 hover:text-rose-100 hover:bg-rose-500/30 transition cursor-pointer" title="Hapus donatur">
@@ -3234,34 +3495,57 @@ Nominal: 2450000`;
             const namaEl = document.getElementById('add-donatur-nama');
             const katEl = document.getElementById('add-donatur-kategori');
             const alamatEl = document.getElementById('add-donatur-alamat');
+            const typeEl = document.getElementById('add-donatur-type');
             const nomEl = document.getElementById('add-donatur-nominal');
+            const selBarangEl = document.getElementById('add-donatur-barang-select');
+            const customBarangEl = document.getElementById('add-donatur-barang-custom');
 
             if (!namaEl.value.trim()) {
                 showToast('Masukkan nama alumni/donatur terlebih dahulu!');
                 return;
             }
 
+            let nominalVal = 0;
+            let barangVal = '';
+
+            if (typeEl.value === 'BARANG') {
+                if (selBarangEl.value === 'LAINNYA') {
+                    barangVal = smartCapitalize(customBarangEl.value.trim());
+                    if (!barangVal) {
+                        showToast('Tuliskan nama barang yang didonasikan!');
+                        return;
+                    }
+                } else {
+                    barangVal = selBarangEl.value;
+                }
+            } else {
+                nominalVal = parseInt(nomEl.value, 10) || 0;
+            }
+
             pushHistoryState();
-            const nominalVal = parseInt(nomEl.value, 10) || 0;
 
             donaturData.push({
                 id: Date.now() + Math.random(),
                 nama: smartCapitalize(namaEl.value),
                 kategori: katEl.value,
                 alamat: smartCapitalize(alamatEl.value || '-'),
-                amount: nominalVal
+                amount: nominalVal,
+                barang: barangVal
             });
 
             namaEl.value = '';
             alamatEl.value = '';
             nomEl.value = '';
+            customBarangEl.value = '';
 
             syncDonaturBackToTextarea();
             saveToLocalStorage();
             updateStats();
             renderDonaturTable();
             playBubbleSuccessSound();
-            showToast('Sumbangan berhasil ditambahkan!');
+            showToast(barangVal
+                ? `Donasi barang (${barangVal}) berhasil ditambahkan!`
+                : 'Sumbangan berhasil ditambahkan!');
         }
 
         // ==========================================
@@ -3442,14 +3726,17 @@ Nominal: 2450000`;
             });
 
             csv += '\nBAGIAN B: SUMBANGAN ALUMNI & DONATUR LUAR\n';
-            csv += 'No,Nama Donatur,Kategori,Alamat/Angkatan,Nominal\n';
+            csv += 'No,Nama Donatur,Kategori,Alamat/Angkatan,Jenis Donasi,Nominal Uang,Keterangan Barang\n';
             donaturData.forEach((item, idx) => {
+                const isBarang = Boolean(item.barang && item.barang.trim());
                 const row = [
                     idx + 1,
                     `"${item.nama.replace(/"/g, '""')}"`,
                     `"${item.kategori.replace(/"/g, '""')}"`,
                     `"${item.alamat.replace(/"/g, '""')}"`,
-                    item.amount || 0
+                    isBarang ? '"Donasi Barang"' : '"Donasi Uang"',
+                    item.amount || 0,
+                    `"${(item.barang || '-').replace(/"/g, '""')}"`
                 ];
                 csv += row.join(',') + '\n';
             });
@@ -3518,10 +3805,15 @@ Nominal: 2450000`;
         function generateDonaturWAText() {
             let text = '';
             donaturData.forEach((item, idx) => {
+                const isBarang = Boolean(item.barang && item.barang.trim());
                 text += `${idx + 1}. Nama : ${item.nama}\n`;
                 text += `   Kategori : ${item.kategori}\n`;
                 text += `   Alamat   : ${item.alamat}\n`;
-                text += `   Nominal  : Rp ${(item.amount || 0).toLocaleString('id-ID')}\n\n`;
+                if (isBarang) {
+                    text += `   Donasi   : 📦 ${item.barang}\n\n`;
+                } else {
+                    text += `   Nominal  : Rp ${(item.amount || 0).toLocaleString('id-ID')}\n\n`;
+                }
             });
             return text.trim();
         }
@@ -3543,13 +3835,17 @@ Nominal: 2450000`;
             const unpaidCount = rekapData.length - paidCount;
             const santriNominal = rekapData.filter(d => d.isPaid).reduce((s, i) => s + (i.amount || 0), 0);
             const donaturNominal = donaturData.reduce((s, i) => s + (i.amount || 0), 0);
+            const donaturBarangCount = donaturData.filter(d => Boolean(d.barang && d.barang.trim())).length;
             const totalMasuk = santriNominal + donaturNominal;
             const pengeluaranNominal = pengeluaranData.reduce((s, i) => s + (i.amount || 0), 0);
             const sisaSaldo = totalMasuk - pengeluaranNominal;
 
-            let text = `*( REKAP KEUANGAN HAFLAH PP AL-AS'ADY )*\n`;
+            let text = `*( REKAP KEUANGAN & DONASI HAFLAH PP AL-AS'ADY )*\n`;
             text += `Santri Lunas: ${paidCount}/${rekapData.length} | Belum: ${unpaidCount}\n`;
             text += `Total Pemasukan : *Rp ${totalMasuk.toLocaleString('id-ID')}*\n`;
+            if (donaturBarangCount > 0) {
+                text += `Donasi Barang    : *${donaturBarangCount} Item Perlengkapan*\n`;
+            }
             text += `Total Pengeluaran: *Rp ${pengeluaranNominal.toLocaleString('id-ID')}*\n`;
             text += `Sisa Saldo Akhir : *Rp ${sisaSaldo.toLocaleString('id-ID')}*\n`;
             text += `==============================\n\n`;
@@ -3571,7 +3867,7 @@ Nominal: 2450000`;
 
             text += `==============================\n`;
             text += `• Total Iyuran Santri : Rp ${santriNominal.toLocaleString('id-ID')}\n`;
-            text += `• Total Alumni/Donatur: Rp ${donaturNominal.toLocaleString('id-ID')}\n`;
+            text += `• Total Alumni/Donatur: Rp ${donaturNominal.toLocaleString('id-ID')}${donaturBarangCount > 0 ? ` (+ ${donaturBarangCount} Donasi Barang)` : ''}\n`;
             text += `• Total Pemasukan     : Rp ${totalMasuk.toLocaleString('id-ID')}\n`;
             text += `• Total Pengeluaran   : Rp ${pengeluaranNominal.toLocaleString('id-ID')}\n`;
             text += `• *SISA SALDO AKHIR*  : *Rp ${sisaSaldo.toLocaleString('id-ID')}*`;
