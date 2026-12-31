@@ -673,7 +673,7 @@
 
                     <textarea id="donatur-raw-input" rows="8" 
                         class="w-full rounded-2xl bg-sky-950/50 border border-sky-300/30 p-4 text-sm text-sky-50 placeholder-sky-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition resize-none font-mono leading-relaxed"
-                        placeholder="1. Nama: Ust. H. Ahmad&#10;Kategori: Alumni&#10;Alamat: Surabaya&#10;Nominal: 500000&#10;&#10;2. Nama: Abah Saor&#10;Kategori: Alumni&#10;Alamat: Bringin Kr. Nagkah&#10;Donasi: Sound & Terop"></textarea>
+                        placeholder="1. Nama: Abah Saor&#10;Kategori: Alumni&#10;Alamat: Bringin Kr. Nagkah&#10;Donasi: Sound & Terop"></textarea>
 
                     <button onclick="processDonaturSmartText(true)" class="btn-water-3d w-full mt-4 py-3.5 px-6 rounded-2xl font-bold text-white text-sm flex items-center justify-center gap-2 cursor-pointer">
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -810,7 +810,7 @@
 
                     <textarea id="pengeluaran-raw-input" rows="8" 
                         class="w-full rounded-2xl bg-sky-950/50 border border-sky-300/30 p-4 text-sm text-sky-50 placeholder-sky-400/50 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition resize-none font-mono leading-relaxed"
-                        placeholder="1. Item: Konsumsi Tamu & Undangan&#10;Kategori: Konsumsi&#10;Tanggal: 2026-05-15&#10;Rincian: 150 kotak nasi + air mineral (PJ: Ust. Hasan)&#10;Nominal: 2500000"></textarea>
+                        placeholder="1.BDR ZAINAL ABIDIN (PENANGGUNG JAWAB/PENYEDIA)"></textarea>
 
                     <button onclick="processPengeluaranSmartText(true)" class="btn-water-3d w-full mt-4 py-3.5 px-6 rounded-2xl font-bold text-white text-sm flex items-center justify-center gap-2 cursor-pointer">
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -1756,27 +1756,12 @@ Ortu       : badrud tamam
 Alamat : perumahan tad mahal
 Bayar    :`;
 
-        const SAMPLE_DONATUR_TEXT = `1. Nama: H. Ahmad Fauzi
-Kategori: Alumni
-Alamat: Bangkalan (Angkatan 2015)
-Nominal: 500.000
-
-2. Nama: Abah Saor
+        const SAMPLE_DONATUR_TEXT = `1. Nama: Abah Saor
 Kategori: Alumni
 Alamat: Bringin Kr. Nagkah
 Donasi: Sound System & Terop`;
 
-        const SAMPLE_PENGELUARAN_TEXT = `1. Item: Sewa Terop, Panggung & Kursi Tamu
-Kategori: Dekorasi & Panggung
-Tanggal: 2026-05-15
-Rincian: 3 set terop lengkung + 200 kursi plastik + karpet panggung (Vendor: Berkah Tenda, PJ: Ust. Mahrus)
-Nominal: 1850000
-
-2. Item: Konsumsi Tamu Undangan & Wali Santri
-Kategori: Konsumsi
-Tanggal: 2026-05-16
-Rincian: 150 kotak nasi @ Rp 15.000 + 10 dus air mineral gelas (Katering Bu Hj. Aminah)
-Nominal: 2450000`;
+        const SAMPLE_PENGELUARAN_TEXT = ``;
 
         function openDatabaseSetupModal() {
             document.getElementById('db-setup-modal').classList.remove('hidden');
