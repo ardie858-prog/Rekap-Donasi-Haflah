@@ -1381,6 +1381,7 @@ service cloud.firestore {
         let editingSantriId = null;
         let editingDonaturId = null;
         const DEFAULT_NOMINAL_SANTRI = 70000;
+        let undoStack = [];
         let redoStack = [];
 
         // Daftar Kelas Standar Pondok agar selalu muncul lengkap di menu pilihan
@@ -1944,6 +1945,204 @@ Nominal: 1.000.000`;
             renderTable();
         }
 
+        function processSmartText(withSound = false) {
+            if (withSound && (rekapData.length > 0 || donaturData.length > 0)) {
+                pushHistoryState();
+            }
+            const rawText = document.getElementById('raw-input').value;
+            const defaultAmount = parseInt(document.getElementById('default-amount').value, 10) || DEFAULT_NOMINAL_SANTRI;
+            const defaultKelas = smartCapitalize(document.getElementById('target-kelas-input').value || 'Sanawiyah 1');
+            const lines = rawText.split(/\r?\n/);
+
+            const parsedList = [];
+            let currentRecord = null;
+            let activeKelas = defaultKelas;
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                if (/^\*?\s*\(\s*iyuran/i.test(trimmed) || /^total\s*:/i.test(trimmed)) return;
+
+                const standaloneKelas = trimmed.replace(/[\*\=\-\[\]\(\)]/g, '').trim();
+                if (/^(kelas|sanawiyah|tsanawiyah|aliyah|ibtidaiyah)\s*[a-z0-9\s]*$/i.test(standaloneKelas) && !standaloneKelas.includes(':')) {
+                    activeKelas = smartCapitalize(standaloneKelas);
+                    return;
+                }
+
+                const namaMatch = trimmed.match(/^(?:\d+[\.\)\-\s]*)?nama\s*:\s*(.*)$/i);
+                if (namaMatch) {
+                    if (currentRecord) parsedList.push(currentRecord);
+                    currentRecord = {
+                        id: Date.now() + Math.random(),
+                        kelas: activeKelas,
+                        nama: smartCapitalize(namaMatch[1] || 'Tanpa Nama'),
+                        ortu: '-',
+                        alamat: '-',
+                        isPaid: false,
+                        bayarText: 'Belum',
+                        amount: 0
+                    };
+                    return;
+                }
+
+                const kelasMatch = trimmed.match(/^kelas\s*:\s*(.*)$/i);
+                if (kelasMatch && currentRecord) {
+                    const kVal = kelasMatch[1].trim();
+                    if (kVal) {
+                        currentRecord.kelas = /^(kelas|sanawiyah|tsanawiyah|aliyah|ibtidaiyah)/i.test(kVal) ? smartCapitalize(kVal) : 'Kelas ' + smartCapitalize(kVal);
+                    }
+                    return;
+                }
+
+                const ortuMatch = trimmed.match(/^(?:ortu|orang\s*tua|wali)\s*:\s*(.*)$/i);
+                if (ortuMatch && currentRecord) {
+                    currentRecord.ortu = smartCapitalize(ortuMatch[1] || '-');
+                    return;
+                }
+
+                const alamatMatch = trimmed.match(/^alamat\s*:\s*(.*)$/i);
+                if (alamatMatch && currentRecord) {
+                    currentRecord.alamat = smartCapitalize(alamatMatch[1] || '-');
+                    return;
+                }
+
+                const bayarMatch = trimmed.match(/^(?:bayar|status|iyuran|iuran)\s*:\s*(.*)$/i);
+                if (bayarMatch && currentRecord) {
+                    const statusObj = parsePaymentStatus(bayarMatch[1], defaultAmount);
+                    currentRecord.isPaid = statusObj.isPaid;
+                    currentRecord.bayarText = statusObj.bayarText;
+                    currentRecord.amount = statusObj.amount;
+                    return;
+                }
+            });
+
+            if (currentRecord) parsedList.push(currentRecord);
+
+            // Gabungkan dengan data kelas lain yang sudah ada agar tidak menimpa kelas yang tidak sedang ditempel
+            const processedKelasSet = new Set(parsedList.map(i => i.kelas || 'Umum'));
+            const keptOtherKelas = parsedList.length > 0
+                ? rekapData.filter(existing => !processedKelasSet.has(existing.kelas || 'Umum'))
+                : [];
+
+            rekapData = [...keptOtherKelas, ...parsedList];
+            saveToLocalStorage();
+            updateKelasFilters();
+            updateStats();
+            renderTable();
+
+            if (withSound) {
+                playBubbleSuccessSound();
+                showToast(`Berhasil merekap ${parsedList.length} data santri!`);
+            }
+        }
+
+        function processDonaturSmartText(withSound = false) {
+            if (withSound && (rekapData.length > 0 || donaturData.length > 0)) {
+                pushHistoryState();
+            }
+            const rawText = document.getElementById('donatur-raw-input').value;
+            const lines = rawText.split(/\r?\n/);
+
+            const parsedDonatur = [];
+            let current = null;
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                const namaMatch = trimmed.match(/^(?:\d+[\.\)\-\s]*)?nama\s*:\s*(.*)$/i);
+                if (namaMatch) {
+                    if (current) parsedDonatur.push(current);
+                    current = {
+                        id: Date.now() + Math.random(),
+                        nama: smartCapitalize(namaMatch[1] || 'Hamba Allah'),
+                        kategori: 'Donatur Luar',
+                        alamat: '-',
+                        amount: 0
+                    };
+                    return;
+                }
+
+                const katMatch = trimmed.match(/^(?:kategori|status|jenis)\s*:\s*(.*)$/i);
+                if (katMatch && current) {
+                    current.kategori = /alumni/i.test(katMatch[1]) ? 'Alumni' : 'Donatur Luar';
+                    return;
+                }
+
+                const alamatMatch = trimmed.match(/^(?:alamat|angkatan|ket)\s*:\s*(.*)$/i);
+                if (alamatMatch && current) {
+                    current.alamat = smartCapitalize(alamatMatch[1] || '-');
+                    return;
+                }
+
+                const nomMatch = trimmed.match(/^(?:nominal|sumbangan|donasi|bayar|jumlah)\s*:\s*(.*)$/i);
+                if (nomMatch && current) {
+                    const cleaned = nomMatch[1].replace(/\./g, '');
+                    const num = cleaned.match(/(\d+)/);
+                    if (num) {
+                        let val = parseInt(num[1], 10);
+                        if (/rb|ribu|k/i.test(nomMatch[1]) && val < 1000) val *= 1000;
+                        if (/jt|juta/i.test(nomMatch[1]) && val < 1000) val *= 1000000;
+                        current.amount = val;
+                    }
+                    return;
+                }
+            });
+
+            if (current) parsedDonatur.push(current);
+
+            donaturData = parsedDonatur;
+            saveToLocalStorage();
+            updateStats();
+            renderDonaturTable();
+
+            if (withSound) {
+                playBubbleSuccessSound();
+                showToast(`Berhasil merekap ${donaturData.length} data alumni/donatur!`);
+            }
+        }
+
+        function getUniqueKelasList() {
+            const set = new Set(DEFAULT_KELAS_LIST);
+            rekapData.forEach(item => {
+                set.add(item.kelas || 'Umum');
+            });
+            return Array.from(set);
+        }
+
+        function updateKelasFilters() {
+            const selectEl = document.getElementById('filter-kelas');
+            const pillsEl = document.getElementById('kelas-pills-container');
+            const currentVal = selectEl.value;
+            const kelasList = getUniqueKelasList();
+
+            selectEl.innerHTML = `<option value="ALL">Semua Kelas (${rekapData.length})</option>` +
+                kelasList.map(k => {
+                    const count = rekapData.filter(d => (d.kelas || 'Umum') === k).length;
+                    return `<option value="${escapeHtml(k)}">${escapeHtml(k)} (${count})</option>`;
+                }).join('');
+
+            if (kelasList.includes(currentVal)) {
+                selectEl.value = currentVal;
+            } else {
+                selectEl.value = 'ALL';
+            }
+
+            let pillsHtml = `<button onclick="selectKelasPill('ALL')" class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${selectEl.value === 'ALL' ? 'bg-sky-400/30 border-sky-300 text-white' : 'bg-sky-950/40 border-sky-300/20 text-sky-300 hover:bg-sky-400/15'}">Semua (${rekapData.length})</button>`;
+            kelasList.forEach(k => {
+                const count = rekapData.filter(d => (d.kelas || 'Umum') === k).length;
+                const active = selectEl.value === k;
+                pillsHtml += `<button onclick="selectKelasPill('${escapeHtml(k).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${active ? 'bg-sky-400/30 border-sky-300 text-white' : 'bg-sky-950/40 border-sky-300/20 text-sky-300 hover:bg-sky-400/15'}">${escapeHtml(k)} (${count})</button>`;
+            });
+            pillsEl.innerHTML = pillsHtml;
+        }
+
+        function selectKelasPill(kelasVal) {
+            document.getElementById('filter-kelas').value = kelasVal;
+            renderTable();
+        }
+
         function updateStats() {
             const totalSantri = rekapData.length;
             const paidItems = rekapData.filter(d => d.isPaid);
@@ -2400,13 +2599,6 @@ Nominal: 1.000.000`;
             updateStats();
             renderTable();
             showToast(`Status ${item.nama}: ${item.isPaid ? 'SUDAH BAYAR (Rp ' + defAmount.toLocaleString('id-ID') + ')' : 'BELUM BAYAR'}`);
-        }
-
-            syncBackToTextarea();
-            saveToLocalStorage();
-            updateStats();
-            renderTable();
-            showToast(`Status ${item.nama}: ${item.isPaid ? 'SUDAH BAYAR' : 'BELUM BAYAR'}`);
         }
 
         function addManualEntry() {
