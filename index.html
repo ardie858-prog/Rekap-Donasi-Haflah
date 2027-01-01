@@ -676,6 +676,403 @@
 
         <!-- ==========================================================
              VIEW 2: MENU SUMBANGAN ALUMNI & DONATUR LUAR (UANG & BARANG)
+             ========================================================== -->
+        <div id="view-donatur" class="hidden print:block print-section-break grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 mt-2">
+            
+            <!-- Kolom Kiri: Input Sumbangan Alumni / Donatur (5 Kolom) -->
+            <div class="no-print lg:col-span-5 flex flex-col gap-6">
+                <div class="glass-3d rounded-3xl p-5 sm:p-6 flex flex-col h-full">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-emerald-400/20 border border-emerald-300/30">
+                                <i data-lucide="hand-coins" class="w-5 h-5 text-emerald-300"></i>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-bold text-white">Input Sumbangan / Donasi</h2>
+                        </div>
+                        <button onclick="clearDonaturInput()" class="text-xs text-sky-300 hover:text-white underline cursor-pointer">
+                            Bersihkan
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-sky-200/90 mb-3 leading-relaxed">
+                        Tempel teks donasi dari WA (contoh: <b>Nama: H. Fauzi</b>, <b>Kategori: Alumni</b>, <b>Nominal: 500.000</b> atau <b>Donasi: Sound System & Terop</b>) atau gunakan pilihan cepat di bawah.
+                    </p>
+
+                    <textarea id="donatur-raw-input" rows="7" 
+                        class="w-full rounded-2xl bg-sky-950/50 border border-sky-300/30 p-4 text-sm text-sky-50 placeholder-sky-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition resize-none font-mono leading-relaxed"
+                        placeholder="1. Nama: Abah Saor&#10;Kategori: Alumni&#10;Alamat: Bringin Kr. Nagkah&#10;Donasi: Sound System & Terop"></textarea>
+
+                    <button onclick="processDonaturSmartText(true)" class="btn-water-3d w-full mt-4 py-3.5 px-6 rounded-2xl font-bold text-white text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="wand-2" class="w-4 h-4"></i>
+                        <span>Proses Teks Donatur</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Tabel Daftar Alumni & Donatur (7 Kolom) -->
+            <div class="lg:col-span-7 print:col-span-12 flex flex-col gap-6">
+                <div class="glass-3d rounded-3xl p-4 sm:p-6 flex flex-col h-full">
+                    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-emerald-400/20 border border-emerald-300/30">
+                                <i data-lucide="heart-handshake" class="w-5 h-5 text-emerald-300"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-white">Daftar Sumbangan Alumni & Donatur</h2>
+                                <p class="text-[11px] sm:text-xs text-sky-200">Mendukung donasi uang maupun perlengkapan/barang</p>
+                            </div>
+                        </div>
+
+                        <select id="filter-donatur-kat" onchange="renderDonaturTable()" class="rounded-xl bg-sky-950/60 border border-sky-300/30 px-3 py-2 text-xs font-semibold text-sky-100 focus:outline-none cursor-pointer">
+                            <option value="ALL">Semua Kategori</option>
+                            <option value="Alumni">Alumni</option>
+                            <option value="Donatur Luar">Donatur Luar</option>
+                        </select>
+                    </div>
+
+                    <!-- Judul Bagian saat Print -->
+                    <div class="print-only hidden mb-2 mt-4 font-bold text-sm uppercase tracking-wide text-black">
+                        B. Daftar Sumbangan Alumni & Donatur Luar
+                    </div>
+
+                    <div class="w-full overflow-x-auto overflow-y-auto max-h-[430px] print:max-h-none print:overflow-visible rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow relative">
+                        <table class="w-full text-left border-collapse table-fixed sm:table-auto">
+                            <thead class="sticky top-0 z-20 bg-[#08334f] print:static print:bg-slate-100 shadow-sm">
+                                <tr class="border-b border-sky-300/25 text-[9.5px] sm:text-xs uppercase tracking-tighter sm:tracking-wider text-sky-200">
+                                    <th class="py-2.5 px-1 sm:py-3.5 sm:px-3 font-bold w-[8%] sm:w-10 text-center">No</th>
+                                    <th class="py-2.5 px-1 sm:py-3.5 sm:px-3 font-bold w-[28%] sm:w-auto">Nama Donatur</th>
+                                    <th class="hidden sm:table-cell py-3.5 px-3 font-bold">Kategori</th>
+                                    <th class="py-2.5 px-1 sm:py-3.5 sm:px-3 font-bold w-[24%] sm:w-auto">Alamat / Ket</th>
+                                    <th class="py-2.5 px-1 sm:py-3.5 sm:px-3 font-bold text-right w-[25%] sm:w-auto">Sumbangan</th>
+                                    <th class="no-print py-2.5 px-0.5 sm:py-3.5 sm:px-2 font-bold text-center w-[15%] sm:w-20">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donatur-tbody" class="divide-y divide-sky-300/10 text-[10px] sm:text-sm leading-tight">
+                                <!-- Diisi JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Form Tambah Cepat Donatur (Uang & Barang) -->
+                    <div class="no-print mt-4 pt-4 border-t border-sky-300/20 space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-semibold text-amber-200 mr-1">Pilih Cepat Barang:</span>
+                            <button type="button" onclick="quickPickDonaturBarang('Sound System')" class="px-2 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-100 cursor-pointer">🔊 Sound System</button>
+                            <button type="button" onclick="quickPickDonaturBarang('Terop / Tenda')" class="px-2 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-100 cursor-pointer">⛺ Terop</button>
+                            <button type="button" onclick="quickPickDonaturBarang('Kursi Tamu')" class="px-2 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-100 cursor-pointer">🪑 Kursi</button>
+                            <button type="button" onclick="quickPickDonaturBarang('Panggung')" class="px-2 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-100 cursor-pointer">🎪 Panggung</button>
+                            <button type="button" onclick="quickPickDonaturBarang('Lighting')" class="px-2 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-100 cursor-pointer">💡 Lighting</button>
+                            <button type="button" onclick="quickPickDonaturBarang('Camera / Dokumentasi')" class="px-2 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/30 border border-amber-300/30 text-[10px] font-semibold text-amber-100 cursor-pointer">📷 Camera</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="add-donatur-nama" placeholder="Nama donatur..." class="sm:col-span-3 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                            <select id="add-donatur-kategori" class="sm:col-span-2 px-2.5 py-2 rounded-xl bg-sky-950/70 border border-sky-300/25 text-xs text-white focus:outline-none">
+                                <option value="Alumni">Alumni</option>
+                                <option value="Donatur Luar">Donatur Luar</option>
+                            </select>
+                            <input type="text" id="add-donatur-alamat" placeholder="Alamat / Ket..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                            <select id="add-donatur-type" onchange="toggleAddDonaturType()" class="sm:col-span-2 px-2 py-2 rounded-xl bg-sky-950/70 border border-emerald-300/30 text-xs font-bold text-emerald-200 focus:outline-none">
+                                <option value="UANG">💰 Uang</option>
+                                <option value="BARANG">📦 Barang</option>
+                            </select>
+                            <div id="add-donatur-uang-wrap" class="sm:col-span-2">
+                                <input type="number" id="add-donatur-nominal" placeholder="Nominal (Rp)" step="10000" class="w-full px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                            </div>
+                            <div id="add-donatur-barang-wrap" class="sm:col-span-2 hidden space-y-1.5">
+                                <select id="add-donatur-barang-select" onchange="handleAddDonaturBarangSelect()" class="w-full px-2.5 py-2 rounded-xl bg-sky-950/70 border border-amber-300/35 text-xs font-semibold text-amber-200 focus:outline-none">
+                                    <option value="Sound System">Sound System</option>
+                                    <option value="Terop / Tenda">Terop / Tenda</option>
+                                    <option value="Kursi Tamu">Kursi Tamu</option>
+                                    <option value="Panggung">Panggung</option>
+                                    <option value="Lighting">Lighting</option>
+                                    <option value="Camera / Dokumentasi">Camera / Dokumentasi</option>
+                                    <option value="LAINNYA">Lainnya...</option>
+                                </select>
+                                <input type="text" id="add-donatur-barang-custom" placeholder="Nama barang..." class="hidden w-full px-2.5 py-1.5 rounded-xl bg-sky-950/50 border border-amber-300/35 text-xs text-white focus:outline-none">
+                            </div>
+                            <button onclick="addManualDonatur()" class="sm:col-span-1 px-2 py-2 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/50 border border-emerald-300/40 text-xs font-bold text-white flex items-center justify-center gap-1 transition cursor-pointer" title="Tambah Sumbangan">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================================
+             VIEW 3: MENU DETAIL PENGELUARAN PELAKSANAAN HAFLAH
+             ========================================================== -->
+        <div id="view-pengeluaran" class="hidden print:block print-section-break grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 mt-2">
+            
+            <!-- Kolom Kiri: Input Teks Pintar Pengeluaran (5 Kolom) -->
+            <div class="no-print lg:col-span-5 flex flex-col gap-6">
+                <div class="glass-3d rounded-3xl p-5 sm:p-6 flex flex-col h-full">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-rose-400/20 border border-rose-300/30">
+                                <i data-lucide="receipt" class="w-5 h-5 text-rose-300"></i>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-bold text-white">Input Rincian Pengeluaran</h2>
+                        </div>
+                        <button onclick="clearPengeluaranInput()" class="text-xs text-sky-300 hover:text-white underline cursor-pointer">
+                            Bersihkan
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-sky-200/90 mb-3 leading-relaxed">
+                        Tempel catatan belanja/pengeluaran dari WA (contoh: <b>Item: Sewa Terop</b>, <b>Kategori: Dekorasi & Panggung</b>, <b>Rincian: 3 set terop</b>, <b>Nominal: 1.850.000</b>).
+                    </p>
+
+                    <textarea id="pengeluaran-raw-input" rows="7" 
+                        class="w-full rounded-2xl bg-sky-950/50 border border-sky-300/30 p-4 text-sm text-sky-50 placeholder-sky-400/50 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition resize-none font-mono leading-relaxed"
+                        placeholder="1. Item: Konsumsi Tamu Undangan&#10;Kategori: Konsumsi&#10;Tanggal: 2026-05-16&#10;Rincian: 150 kotak nasi + air mineral&#10;Nominal: 2450000"></textarea>
+
+                    <button onclick="processPengeluaranSmartText(true)" class="btn-water-3d w-full mt-4 py-3.5 px-6 rounded-2xl font-bold text-white text-sm flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="wand-2" class="w-4 h-4"></i>
+                        <span>Proses Teks Pengeluaran</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Tabel Detail Pengeluaran (7 Kolom) -->
+            <div class="lg:col-span-7 print:col-span-12 flex flex-col gap-6">
+                <div class="glass-3d rounded-3xl p-4 sm:p-6 flex flex-col h-full">
+                    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-rose-400/20 border border-rose-300/30">
+                                <i data-lucide="wallet-cards" class="w-5 h-5 text-rose-300"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="text-base sm:text-lg font-bold text-white">Detail Pengeluaran Haflah</h2>
+                                    <span id="pengeluaran-total-badge" class="px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-300/35 text-xs font-extrabold text-rose-200">Rp 0</span>
+                                </div>
+                                <p class="text-[11px] sm:text-xs text-sky-200">Otomatis memotong Sisa Saldo Akhir acara</p>
+                            </div>
+                        </div>
+
+                        <select id="filter-pengeluaran-kat" onchange="renderPengeluaranTable()" class="rounded-xl bg-sky-950/60 border border-sky-300/30 px-3 py-2 text-xs font-semibold text-sky-100 focus:outline-none cursor-pointer">
+                            <option value="ALL">Semua Bidang</option>
+                            <option value="Konsumsi">Konsumsi</option>
+                            <option value="Dekorasi & Panggung">Dekorasi & Panggung</option>
+                            <option value="Sound & Listrik">Sound & Listrik</option>
+                            <option value="Kesekretariatan & Cetak">Kesekretariatan & Cetak</option>
+                            <option value="Hadiah & Penghargaan">Hadiah & Penghargaan</option>
+                            <option value="Transportasi & Akomodasi">Transportasi & Akomodasi</option>
+                            <option value="Lain-lain">Lain-lain</option>
+                        </select>
+                    </div>
+
+                    <!-- Judul Bagian saat Print -->
+                    <div class="print-only hidden mb-2 mt-4 font-bold text-sm uppercase tracking-wide text-black">
+                        C. Detail Pengeluaran Pelaksanaan Haflah
+                    </div>
+
+                    <div class="w-full overflow-x-auto overflow-y-auto max-h-[430px] print:max-h-none print:overflow-visible rounded-2xl border border-sky-300/20 bg-sky-950/30 flex-grow relative">
+                        <table class="w-full text-left border-collapse table-fixed sm:table-auto">
+                            <thead class="sticky top-0 z-20 bg-[#08334f] print:static print:bg-slate-100 shadow-sm">
+                                <tr class="border-b border-sky-300/25 text-[9.5px] sm:text-xs uppercase tracking-tighter sm:tracking-wider text-sky-200">
+                                    <th class="py-2.5 px-1 sm:py-3.5 sm:px-3 font-bold w-[8%] sm:w-10 text-center">No</th>
+                                    <th class="py-2.5 px-1 sm:py-3.5 sm:px-3 font-bold w-[25%] sm:w-auto">Keperluan / Item</th>
+                                    <th class="hidden sm:table-cell py-3.5 px-3 font-bold">Bidang & Tgl</th>
+                                    <th class="py-2.5 px-1 sm:py-3.5 sm:px-3 font-bold w-[29%] sm:w-auto">Rincian / Nota</th>
+                                    <th class="py-2.5 px-1 sm:py-3.5 sm:px-3 font-bold text-right w-[23%] sm:w-auto">Biaya</th>
+                                    <th class="no-print py-2.5 px-0.5 sm:py-3.5 sm:px-2 font-bold text-center w-[15%] sm:w-20">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pengeluaran-tbody" class="divide-y divide-sky-300/10 text-[10px] sm:text-sm leading-tight">
+                                <!-- Diisi JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Form Tambah Cepat Detail Pengeluaran -->
+                    <div class="no-print mt-4 pt-4 border-t border-sky-300/20 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input type="text" id="add-keluar-item" placeholder="Nama keperluan..." class="sm:col-span-3 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        <select id="add-keluar-kategori" class="sm:col-span-2 px-2 py-2 rounded-xl bg-sky-950/70 border border-sky-300/25 text-xs text-white focus:outline-none">
+                            <option value="Konsumsi">Konsumsi</option>
+                            <option value="Dekorasi & Panggung">Dekorasi & Panggung</option>
+                            <option value="Sound & Listrik">Sound & Listrik</option>
+                            <option value="Kesekretariatan & Cetak">Kesekretariatan & Cetak</option>
+                            <option value="Hadiah & Penghargaan">Hadiah & Penghargaan</option>
+                            <option value="Transportasi & Akomodasi">Transportasi & Akomodasi</option>
+                            <option value="Lain-lain">Lain-lain</option>
+                        </select>
+                        <input type="date" id="add-keluar-tanggal" class="sm:col-span-2 px-2.5 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white focus:outline-none">
+                        <input type="text" id="add-keluar-detail" placeholder="Rincian (Qty, Toko, PJ)..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        <input type="number" id="add-keluar-nominal" placeholder="Biaya (Rp)" step="5000" class="sm:col-span-2 px-3 py-2 rounded-xl bg-sky-950/50 border border-sky-300/25 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                        <button onclick="addManualPengeluaran()" class="sm:col-span-1 px-2 py-2 rounded-xl bg-rose-500/30 hover:bg-rose-500/50 border border-rose-300/40 text-xs font-bold text-white flex items-center justify-center gap-1 transition cursor-pointer" title="Tambah Pengeluaran">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Area Tanda Tangan Khusus Cetak -->
+        <div class="print-only hidden mt-10 text-black text-xs">
+            <div class="flex justify-between px-8">
+                <div class="text-center">
+                    <p>Mengetahui,</p>
+                    <p class="font-bold">Ketua Panitia Haflah</p>
+                    <div class="h-16"></div>
+                    <p class="font-bold underline">( ........................................ )</p>
+                </div>
+                <div class="text-center">
+                    <p>Bendahara Panitia,</p>
+                    <p class="font-bold">PP AL-AS'ADY</p>
+                    <div class="h-16"></div>
+                    <p class="font-bold underline">( ........................................ )</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Spacer bawah agar konten tidak tertutup Floating Bottom Bar di HP -->
+        <div class="no-print h-24 sm:h-10"></div>
+    </div>
+
+    <!-- ==========================================================
+         MOBILE UI PATTERN 1: SPEED DIAL (FLOATING ACTION BUTTON)
+         ========================================================== -->
+    <div id="speed-dial-container" class="no-print ios-speed-dial fixed right-4 sm:right-5 z-40 flex flex-col items-end gap-2.5">
+        <div id="speed-dial-menu" class="hidden flex-col items-end gap-2 mb-1 transition-all">
+            <button onclick="openBottomSheet(); toggleSpeedDial(false)" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl hover:scale-105 transition cursor-pointer">
+                <span>+ Tambah Data Cepat</span>
+                <span class="w-7 h-7 rounded-full bg-sky-400/30 flex items-center justify-center"><i data-lucide="user-plus" class="w-3.5 h-3.5 text-sky-200"></i></span>
+            </button>
+            <button onclick="copyFormattedWA(); toggleSpeedDial(false)" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl hover:scale-105 transition cursor-pointer">
+                <span>Salin Rekap WA</span>
+                <span class="w-7 h-7 rounded-full bg-emerald-400/30 flex items-center justify-center"><i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-200"></i></span>
+            </button>
+            <button onclick="printRekap(); toggleSpeedDial(false)" class="liquid-glass px-4 py-2.5 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl hover:scale-105 transition cursor-pointer">
+                <span>Cetak / PDF</span>
+                <span class="w-7 h-7 rounded-full bg-amber-400/30 flex items-center justify-center"><i data-lucide="printer" class="w-3.5 h-3.5 text-amber-200"></i></span>
+            </button>
+        </div>
+        <button id="speed-dial-btn" onclick="toggleSpeedDial()" class="btn-water-3d w-13 h-13 p-3.5 rounded-full text-white shadow-2xl flex items-center justify-center cursor-pointer" title="Menu Aksi Cepat (Speed Dial)">
+            <i id="speed-dial-icon" data-lucide="plus" class="w-6 h-6 transition-transform duration-200"></i>
+        </button>
+    </div>
+
+    <!-- ==========================================================
+         MOBILE UI PATTERN 2: FLOATING LIQUID GLASS TAB BAR (MOBILE)
+         ========================================================== -->
+    <div id="mobile-bottom-bar" class="no-print ios-bottom-bar sm:hidden fixed left-3 right-3 z-40 liquid-glass rounded-2xl p-1.5 flex items-center justify-around shadow-2xl">
+        <button onclick="switchTab('santri'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-santri" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-bold text-white bg-sky-400/30 border border-sky-300/40">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Santri</span>
+        </button>
+        <button onclick="switchTab('donatur'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-donatur" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-semibold text-sky-200">
+            <i data-lucide="hand-coins" class="w-4 h-4"></i>
+            <span>Donatur</span>
+        </button>
+        <button onclick="switchTab('pengeluaran'); window.scrollTo({top: 0, behavior: 'smooth'})" id="mob-nav-pengeluaran" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-semibold text-sky-200">
+            <i data-lucide="receipt" class="w-4 h-4"></i>
+            <span>Pengeluaran</span>
+        </button>
+        <button onclick="openBottomSheet()" class="flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-[10px] font-semibold text-sky-200">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-300"></i>
+            <span>Input</span>
+        </button>
+    </div>
+
+    <!-- ==========================================================
+         MOBILE UI PATTERN 3: BOTTOM SHEET (INPUT CEPAT TANPA SCROLL)
+         ========================================================== -->
+    <div id="quick-bottom-sheet" class="no-print fixed inset-0 z-50 hidden">
+        <div onclick="closeBottomSheet()" class="bottom-sheet-backdrop absolute inset-0"></div>
+        <div class="bottom-sheet-panel absolute bottom-0 left-0 right-0 max-w-xl mx-auto rounded-t-3xl p-6 text-white">
+            <div class="w-12 h-1.5 bg-white/30 rounded-full mx-auto mb-4"></div>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i> Tambah Data Cepat
+                </h3>
+                <button onclick="closeBottomSheet()" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-sky-200 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Pilihan Jenis Input di Bottom Sheet -->
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-sky-950/60 border border-sky-300/20 mb-4">
+                <button id="bs-type-santri" onclick="setBottomSheetType('santri')" class="py-2 rounded-lg text-xs font-bold bg-sky-500/40 text-white border border-sky-300/40 cursor-pointer">Santri</button>
+                <button id="bs-type-donatur" onclick="setBottomSheetType('donatur')" class="py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer">Donatur</button>
+                <button id="bs-type-pengeluaran" onclick="setBottomSheetType('pengeluaran')" class="py-2 rounded-lg text-xs font-semibold text-sky-200 cursor-pointer">Pengeluaran</button>
+            </div>
+
+            <!-- Form Santri -->
+            <div id="bs-form-santri" class="space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="bs-kelas" list="kelas-suggestions" placeholder="Kelas (Misal: Sanawiyah 1)" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <input type="text" id="bs-nama" placeholder="Nama Santri *" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="bs-ortu" placeholder="Nama Orang Tua" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <input type="text" id="bs-alamat" placeholder="Alamat" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                </div>
+                <button onclick="submitBottomSheetSantri()" class="btn-water-3d w-full py-3 rounded-xl font-bold text-sm text-white cursor-pointer">Simpan Data Santri</button>
+            </div>
+
+            <!-- Form Donatur -->
+            <div id="bs-form-donatur" class="space-y-3 hidden">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="bs-don-nama" placeholder="Nama Alumni / Donatur *" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <select id="bs-don-kat" class="px-3.5 py-2.5 rounded-xl bg-sky-950/80 border border-sky-300/30 text-xs text-white focus:outline-none">
+                        <option value="Alumni">Alumni</option>
+                        <option value="Donatur Luar">Donatur Luar</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="bs-don-alamat" placeholder="Alamat / Angkatan" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <select id="bs-don-type" onchange="toggleBsDonaturType()" class="px-3.5 py-2.5 rounded-xl bg-sky-950/80 border border-emerald-300/35 text-xs font-bold text-emerald-200 focus:outline-none">
+                        <option value="UANG">💰 Donasi Uang</option>
+                        <option value="BARANG">📦 Donasi Barang</option>
+                    </select>
+                </div>
+                <div id="bs-don-uang-wrap">
+                    <input type="number" id="bs-don-nominal" placeholder="Nominal Sumbangan (Rp)" step="10000" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                </div>
+                <div id="bs-don-barang-wrap" class="hidden space-y-2">
+                    <select id="bs-don-barang-select" onchange="handleBsDonaturBarangSelect()" class="w-full px-3.5 py-2.5 rounded-xl bg-sky-950/80 border border-amber-300/40 text-xs font-semibold text-amber-200 focus:outline-none">
+                        <option value="Sound System">🔊 Sound System</option>
+                        <option value="Terop / Tenda">⛺ Terop / Tenda</option>
+                        <option value="Kursi Tamu">🪑 Kursi Tamu</option>
+                        <option value="Panggung">🎪 Panggung</option>
+                        <option value="Lighting">💡 Lighting / Lampu</option>
+                        <option value="Camera / Dokumentasi">📷 Camera / Dokumentasi</option>
+                        <option value="LAINNYA">✏️ Lainnya (Ketik manual...)</option>
+                    </select>
+                    <input type="text" id="bs-don-barang-custom" placeholder="Tulis nama barang donasi..." class="hidden w-full px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-amber-300/35 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                </div>
+                <button onclick="submitBottomSheetDonatur()" class="btn-water-3d w-full py-3 rounded-xl font-bold text-sm text-white cursor-pointer">Simpan Sumbangan</button>
+            </div>
+
+            <!-- Form Pengeluaran -->
+            <div id="bs-form-pengeluaran" class="space-y-3 hidden">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="bs-kel-item" placeholder="Nama Keperluan / Barang *" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                    <select id="bs-kel-kat" class="px-3.5 py-2.5 rounded-xl bg-sky-950/80 border border-sky-300/30 text-xs text-white focus:outline-none">
+                        <option value="Konsumsi">Konsumsi</option>
+                        <option value="Dekorasi & Panggung">Dekorasi & Panggung</option>
+                        <option value="Sound & Listrik">Sound & Listrik</option>
+                        <option value="Kesekretariatan & Cetak">Kesekretariatan & Cetak</option>
+                        <option value="Hadiah & Penghargaan">Hadiah & Penghargaan</option>
+                        <option value="Transportasi & Akomodasi">Transportasi & Akomodasi</option>
+                        <option value="Lain-lain">Lain-lain</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="date" id="bs-kel-tgl" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white focus:outline-none">
+                    <input type="number" id="bs-kel-nominal" placeholder="Total Biaya (Rp) *" step="5000" class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                </div>
+                <input type="text" id="bs-kel-detail" placeholder="Rincian (Qty, Harga Satuan, Toko, PJ Nota)..." class="w-full px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-300/30 text-xs text-white placeholder-sky-300/50 focus:outline-none">
+                <button onclick="submitBottomSheetPengeluaran()" class="btn-water-3d w-full py-3 rounded-xl font-bold text-sm text-white cursor-pointer">Simpan Detail Pengeluaran</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         MODAL KONFIRMASI HAPUS (LIQUID GLASS - ANTI HAPUS TIDAK SENGAJA)
          ========================================================== -->
     <div id="delete-confirm-modal" class="no-print fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div onclick="cancelSwipeDelete()" class="bottom-sheet-backdrop absolute inset-0"></div>
